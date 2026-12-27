@@ -3923,7 +3923,7 @@ function soDetails(r){
     <div class="row"><span>Pattern</span><b>${soEsc(r.pattern_name)} · ${soEsc(r.mode)}${r.express==='Yes'?' · express':''}</b></div>
     <div class="row"><span>Name on sash</span><b>${soEsc(r.name_on_sash)}</b></div>
     ${r.course?`<div class="row"><span>Course</span><b>${soEsc(r.course)}</b></div>`:''}
-    <div class="row"><span>School logo</span><b>${r.logo_choice==='find' ? soEsc(r.institution)+(r.logo_both_sides==='Yes'?', both sides':'') : 'None'}</b></div>
+    <div class="row"><span>School logo</span><b>${r.logo_choice==='find' ? (r.institution2 ? soEsc(r.institution)+' on one side, '+soEsc(r.institution2)+' on the other' : soEsc(r.institution)+(r.logo_both_sides==='Yes'?', both sides':'')) : 'None'}</b></div>
     ${extra?`<div class="row"><span>${extra}</span><b>${soEsc(r.extra_text)}</b></div>`:''}
     <div class="row"><span>Deliver to</span><b>${soEsc(r.delivery_address)}, ${soEsc(r.delivery_area)}</b></div>
     ${r.email?`<div class="row"><span>Email</span><b>${soEsc(r.email)}</b></div>`:''}
