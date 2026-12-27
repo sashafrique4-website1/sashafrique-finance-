@@ -263,6 +263,42 @@
     .topbar h1{font-size:19px;}
   }
 
+  /* ---------- SAMPLES ORDERS ---------- */
+  .so-badge{margin-left:auto;background:var(--gold);color:#111;border-radius:20px;font-size:10.5px;font-weight:800;padding:1px 7px;}
+  .so-badge:empty{display:none;}
+  .so-login{max-width:380px;}
+  .so-err{color:#ff9d9a;font-size:12.5px;min-height:16px;margin-top:8px;}
+  .so-pay{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;margin-bottom:12px;}
+  .so-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;}
+  .so-top b{font-size:15px;}
+  .so-amt{font-family:'IBM Plex Mono',monospace;color:var(--gold);font-size:18px;font-weight:600;}
+  .so-meta{color:var(--muted);font-size:12.5px;margin-top:4px;}
+  .so-meta a{color:var(--white);}
+  .so-txn{margin-top:10px;font-size:12.5px;color:var(--muted);}
+  .so-txn b{display:block;font-family:'IBM Plex Mono',monospace;color:var(--white);font-size:16px;letter-spacing:.04em;margin:2px 0;}
+  .so-acts{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;}
+  .so-btn-no{padding:10px 16px;border-radius:8px;border:1px solid var(--red);background:transparent;color:#ff9d9a;font-weight:700;font-size:13px;cursor:pointer;font-family:inherit;}
+  .so-details{margin-top:10px;font-size:12.5px;}
+  .so-details summary{cursor:pointer;color:var(--gold);}
+  .so-details .row{display:flex;justify-content:space-between;gap:14px;padding:5px 0;border-bottom:1px solid #222;}
+  .so-details .row span{color:var(--muted);}
+  .so-details .row b{text-align:right;font-weight:500;}
+  .tag.exp{background:#2b230f;color:var(--gold);margin-left:8px;}
+  .so-st{padding:2px 9px;border-radius:20px;font-size:11px;font-weight:700;white-space:nowrap;}
+  .so-st.s-paid{background:#2b230f;color:var(--gold);}
+  .so-st.s-in-production{background:#14213a;color:#8fb4ff;}
+  .so-st.s-ready{background:#0f2b17;color:var(--green);}
+  .so-st.s-out-for-delivery{background:#241436;color:#c9a0ff;}
+  .so-st.s-delivered{background:#1e1e1e;color:var(--muted);}
+  .so-st.s-refunded{background:#2b0f0f;color:var(--red);}
+  .so-order{background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:10px;}
+  .so-edit{display:grid;grid-template-columns:180px 1fr auto;gap:10px;margin-top:12px;align-items:center;}
+  .so-edit select,.so-edit input[type=text]{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0f0f0f;color:var(--white);font-size:13px;font-family:inherit;}
+  .so-notify{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;grid-column:1 / -1;}
+  .so-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--gold);color:#111;font-weight:700;padding:11px 18px;border-radius:10px;font-size:13px;z-index:200;box-shadow:0 10px 30px rgba(0,0,0,.5);}
+  @media (max-width: 900px){ .so-edit{grid-template-columns:1fr 1fr;} .so-edit .btn-small{grid-column:1 / -1;} }
+  @media (max-width: 520px){ .so-edit{grid-template-columns:1fr;} }
+
   /* ---------- FIXED COST VERDICT: trigger + modal ---------- */
   .fc-verdict-trigger{
     display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:999px;
@@ -371,6 +407,7 @@
     <div class="brand"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQsAAAC8CAMAAABYM3sZAAAAolBMVEUAAADzuFL///8AAAP5vFSdejpNPBz5wFg8LxXvt1XyuFSAGj8AdWI1NTVXV1dTFSkEcWBzGjoDRDkICAirq6vNzc1zc3OTk5Pi4uLPz8+kpKTq6uq/v7/uulIgICAXFxfY2NhFRUUWDQefn59jY2OKiop0dHSCgoJjSiUsLCy1tbUuLi729vZbW1sNBQnn5+dLS0tpaWkCDgwfGAwXFAw7OzuniwmzAAAEFUlEQVR4nO3bfXebNhQG8Lubbem6OVuHMOJlRkwBYkyWeJu//1fblcCW7eactDulxs3z+yPIQhB4JAQnOEQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAF/QzXQufWrwf93Qw/ufpvPHn5c+wc8gWXz/3XSQBbJAFt9YFhO6vaYsiN79MKXo0qc3I1f2uDXhc+eVJQGfRLr1tY59I33/+y/Occ2Cncfjqg8/i1+/7oFdgM/it+OaIYu74ypkESCLAFkEyCJAFgGyCJBFgCwCZBEgiwBZBMgiQBYBsgiQRYAsAmQRIIsAWQTIIkAWwVvK4uSdwO7NvhOI/nZOqlbOydviv7yvelwAcDn//Dila3rzfEMPt1O6ru8oPdy+n87VfXcN3+MbIIsAWQRu7pzw651XlsW/76Z06fObj2t6ugAAgPkrrbKblqjFv1KIjMo+KvtLH0ZQFdrYl7pGJec13XJYRk+cD6XF6V9/X6aex8J6ESpN5bJYW2uT8vMOeDr3XLQ25+3Ha9LurKLmsQuTnNZDKSoW9CpuxoIyR5V38pnWSVLPJ4s8cz8z33Xlaqz0y7gbC4emajwrG481+7NYfTyuorApj8OJsnTcrByyaGglfbCcTRZ8vy/Znjl3L38SZo53FCslFc+HlvdMnXYFzdynZJqEY2IZF3e5tF9xRJ0fSWktV4ORNvsI9lkM29FOlnp1+pppHnRejSUrfWS5pEd+pl0hWbAqqeBDSxPL9ODOoOpMVZF+SmVL3lHFKiKrJYui8HtMaMVdScv9XLLPoircdqXkRm0+xyw2OfdFc/jY11SPs0LsR/RhgO8kIpcHjWPd+DEi4yL17brjLArfrNbDloddKNdS+Wm35jDgZuQu09xv/A0ltdrSmvPEXeyxcmvzdmxWuDN7ZGk4ZKH9bUayGCaR5+MsertdLrfNOKZOs5DfIMo5jgtvnRs5zW7bJL0caZTlMhP4uTNkUXK9WSxWuQtoyKJ21S4LfymsT7LQRmttXhwXfT1UzjULki5M/TBIfa9R1auzLCyP6DyL3g+Q7XEWh8HknWZh/G4XM7xGNnrnFnIBGHdzLdlS5W6QXXyWBScUCbc8y0L5+cVIFtaV1tKi9lfHZrzTHh5efBYtuwuwmGEWq5TjJDEyYhtWjc1zK4epmkxutelxFvX+fpJJITNSeBrmC4ky7+v2SUkWERu3C1lR9Enb8XA1EJvYuZdf0cq6lJPWFLO8Rh47Y5SbEe9j3UWtPG5sCx3LkbZ+aCfDMdf7UV+qBW3dh8RPE8p1sjXpkiQLWnW6K2u3opGd7c8285R8TLS7EGtjaso+4YH1WrlnLRiskcVB1L7eBgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAODb9x+4SnWlG1jWIQAAAABJRU5ErkJggg==" alt="Sash Afrique Ltd"></div>
     <nav>
       <button class="nav-btn active" data-view="dashboard" onclick="showView(&#39;dashboard&#39;)">Dashboard</button>
+      <button class="nav-btn" data-view="samplesorders" onclick="showView(&#39;samplesorders&#39;)">Samples Orders <span class="so-badge" id="soNavBadge"></span></button>
       <button class="nav-btn" data-view="analysis" onclick="showView(&#39;analysis&#39;)">Analysis</button>
       <button class="nav-btn" data-view="forecast" onclick="showView(&#39;forecast&#39;)">Forecast</button>
       <button class="nav-btn" data-view="staffops" id="navStaffOps" onclick="showView(&#39;staffops&#39;)">Staff Ops</button>
@@ -509,6 +546,11 @@
     </div>
 
     <!-- ANALYSIS -->
+    <!-- SAMPLES ORDERS (orders placed on samples.sashafrique.com) -->
+    <div class="view" id="view-samplesorders">
+      <div id="soRoot"><p style="color:var(--muted)">Loading…</p></div>
+    </div>
+
     <div class="view" id="view-analysis">
       <div class="two-col">
         <div class="section">
@@ -1533,11 +1575,12 @@ function showView(v){
   document.getElementById('view-'+v).classList.add('active');
   document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active', b.dataset.view===v));
   toggleSidebar(false);
-  const titles = {dashboard:'Dashboard', analysis:'Analysis', forecast:'Forecast', revenue:'Revenue', expenses:'Expenses', achievers:'Achievers', suppliers:'Suppliers', budget:'Budget', payroll:'Staff & Payroll', assets:'Assets', investors:'Investors', reserves:'Reserves', balancesheet:'Balance Sheet', pnl:'Profit & Loss', bankpack:'Bank Pack', cashflow:'Cashflow', staffops:'Staff Ops'};
+  const titles = {dashboard:'Dashboard', analysis:'Analysis', forecast:'Forecast', revenue:'Revenue', expenses:'Expenses', achievers:'Achievers', suppliers:'Suppliers', budget:'Budget', payroll:'Staff & Payroll', assets:'Assets', investors:'Investors', reserves:'Reserves', balancesheet:'Balance Sheet', pnl:'Profit & Loss', bankpack:'Bank Pack', cashflow:'Cashflow', staffops:'Staff Ops', samplesorders:'Samples Orders'};
   document.getElementById('pageTitle').textContent = titles[v];
-  const subs = {dashboard:'Today · '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}), analysis:'Financial health, alerts, and break-even — everything for deciding what to do next', forecast:'Projected sales, expenses, and cash — model a scenario and see where it leads', revenue:'Daily cash receipts', expenses:'Cost recording by category', achievers:'Who buys from you, and how often', suppliers:"Who you pay, and what's outstanding", budget:'Planned vs actual, by category', payroll:'Staff records, basic pay, bonus, and payslips', assets:'Straight-line depreciation register', investors:'Amounts in, returns due, and maturity', reserves:'Automatic 10%+10% profit allocation', balancesheet:'Generated, not hand-maintained', pnl:'Generated from recorded transactions', bankpack:'A month-on-month presentation for the bank, in one click', cashflow:'Inflow vs outflow, and gross margin over time', staffops: currentRole==='officer' ? 'Your attendance, performance, and the team\'s staff cost' : 'Attendance, performance target, and staff cost for Benjamin'};
+  const subs = {dashboard:'Today · '+new Date().toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'}), analysis:'Financial health, alerts, and break-even — everything for deciding what to do next', forecast:'Projected sales, expenses, and cash — model a scenario and see where it leads', revenue:'Daily cash receipts', expenses:'Cost recording by category', achievers:'Who buys from you, and how often', suppliers:"Who you pay, and what's outstanding", budget:'Planned vs actual, by category', payroll:'Staff records, basic pay, bonus, and payslips', assets:'Straight-line depreciation register', investors:'Amounts in, returns due, and maturity', reserves:'Automatic 10%+10% profit allocation', balancesheet:'Generated, not hand-maintained', pnl:'Generated from recorded transactions', bankpack:'A month-on-month presentation for the bank, in one click', cashflow:'Inflow vs outflow, and gross margin over time', samplesorders:'Orders from samples.sashafrique.com: check MoMo payments, then track each sash to delivery', staffops: currentRole==='officer' ? 'Your attendance, performance, and the team\'s staff cost' : 'Attendance, performance target, and staff cost for Benjamin'};
   document.getElementById('pageSub').textContent = subs[v];
   if(v==='analysis'){ renderProductTable(); renderFixedCostTable(); calcBE(); drawHealthRing(lastHealthScore); renderBriefing(); renderGrowthAnalysis(); renderTrendExtras(); }
+  if(v==='samplesorders') soOpen();
   if(v==='forecast') renderForecast();
   if(v==='achievers') renderAchievers();
   if(v==='suppliers') renderSuppliers();
@@ -3818,6 +3861,165 @@ function renderFCVerdict(){
     note.textContent = `This month's surplus doesn't fully cover the ${fixedCosts.length} fixed cost ${itemWord} (${fmt(fixedTotal)}) — a shortfall of ${fmt(Math.abs(result))} once overhead is included.`;
   }
 }
+
+/* ---------------- SAMPLES ORDERS ----------------
+   Orders placed on samples.sashafrique.com. An order only exists once Finance confirms the
+   MoMo payment here; confirming also writes the Revenue row into this Financial OS. */
+const SO_API = 'https://script.google.com/macros/s/AKfycbwf_Ft1mT9Ozfp2WODcYMuYhxblZpTmOHmyixR5fOFpDgpyrbkwkdpsL4bY4tAcVODOnQ/exec';
+const SO_TOKEN_KEY = 'fos_so_token';
+let soData = null, soFilter = 'active', soSearch = '';
+const soEsc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const soMoney = n => 'GH₵' + Number(n || 0).toLocaleString('en-GB', {minimumFractionDigits:2, maximumFractionDigits:2});
+function soToken(){ try{ return localStorage.getItem(SO_TOKEN_KEY) || ''; }catch(e){ return ''; } }
+function soSetToken(t){ try{ t ? localStorage.setItem(SO_TOKEN_KEY, t) : localStorage.removeItem(SO_TOKEN_KEY); }catch(e){} }
+function soToastMsg(t){ const d=document.createElement('div'); d.className='so-toast'; d.textContent=t; document.body.appendChild(d); setTimeout(()=>d.remove(), 2800); }
+function soWhen(s){ const d=new Date(String(s).slice(0,19)+'Z'); return isNaN(d) ? soEsc(s) : d.toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit',timeZone:'UTC'}); }
+function soCls(st){ return 's-' + String(st||'').toLowerCase().replace(/\s+/g,'-'); }
+
+async function soApi(body){
+  const res = await fetch(SO_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({...body, token: soToken()})});
+  const out = await res.json();
+  if(!out.ok){
+    if(/sign in again/i.test(out.error||'')){ soSetToken(''); soShowLogin(out.error); }
+    throw new Error(out.error || 'Something went wrong');
+  }
+  return out.data;
+}
+
+function soOpen(){ soToken() ? soLoad() : soShowLogin(); }
+
+function soShowLogin(msg){
+  document.getElementById('soRoot').innerHTML = `
+    <div class="section so-login">
+      <h2>Sign in to samples orders</h2>
+      <p style="color:var(--muted);font-size:13px;margin-top:-6px">Use the samples orders password (the ADMIN_PASSWORD set in its Apps Script). You stay signed in on this device for 12 hours.</p>
+      <div class="field"><label>Password</label><input type="password" id="soPw" autocomplete="current-password"></div>
+      <button class="btn-gold" id="soGo">Sign in</button>
+      <div class="so-err" id="soErr">${soEsc(msg||'')}</div>
+    </div>`;
+  const go = async () => {
+    const b = document.getElementById('soGo'); b.disabled = true;
+    try{ const d = await soApi({action:'adminLogin', password: document.getElementById('soPw').value}); soSetToken(d.token); soLoad(); }
+    catch(e){ document.getElementById('soErr').textContent = e.message; b.disabled = false; }
+  };
+  document.getElementById('soGo').onclick = go;
+  document.getElementById('soPw').onkeydown = e => { if(e.key==='Enter') go(); };
+}
+
+async function soLoad(quiet){
+  if(!quiet) document.getElementById('soRoot').innerHTML = '<p style="color:var(--muted)">Loading orders…</p>';
+  try{ soData = await soApi({action:'adminList'}); soRender(); soUpdateBadge(); }
+  catch(e){ if(soToken()) document.getElementById('soRoot').innerHTML = `<div class="section"><p class="so-err">${soEsc(e.message)}</p><button class="btn-small" onclick="soLoad()">Try again</button></div>`; }
+}
+
+function soUpdateBadge(){
+  const b = document.getElementById('soNavBadge'); if(!b || !soData) return;
+  b.textContent = soData.pending.length ? String(soData.pending.length) : '';
+}
+
+function soDetails(r){
+  const extra = {verse:'Bible verse', quote:'Quote', adinkra:'Adinkra'}[r.extra_type];
+  return `<details class="so-details"><summary>Sash and delivery details</summary>
+    <div class="row"><span>Pattern</span><b>${soEsc(r.pattern_name)} · ${soEsc(r.mode)}${r.express==='Yes'?' · express':''}</b></div>
+    <div class="row"><span>Name on sash</span><b>${soEsc(r.name_on_sash)}</b></div>
+    ${r.course?`<div class="row"><span>Course</span><b>${soEsc(r.course)}</b></div>`:''}
+    <div class="row"><span>School logo</span><b>${r.logo_choice==='find' ? soEsc(r.institution)+(r.logo_both_sides==='Yes'?', both sides':'') : 'None'}</b></div>
+    ${extra?`<div class="row"><span>${extra}</span><b>${soEsc(r.extra_text)}</b></div>`:''}
+    <div class="row"><span>Deliver to</span><b>${soEsc(r.delivery_address)}, ${soEsc(r.delivery_area)}</b></div>
+    ${r.email?`<div class="row"><span>Email</span><b>${soEsc(r.email)}</b></div>`:''}
+    ${r.momo_txn && r.order_no?`<div class="row"><span>MoMo ID</span><b>${soEsc(r.momo_txn)} (${soEsc(r.momo_sender)})</b></div>`:''}
+  </details>`;
+}
+
+function soRender(){
+  const p = soData.pending, o = soData.orders, statuses = soData.statuses || ['Paid','In production','Ready','Out for delivery','Delivered','Refunded'];
+  const month = new Date().toISOString().slice(0,7);
+  const live = o.filter(x => x.status !== 'Refunded');
+  const monthRev = live.filter(x => String(x.confirmed_at).slice(0,7) === month).reduce((s,x)=>s+Number(x.amount_paid||0),0);
+  const count = st => o.filter(x => x.status === st).length;
+  const q = soSearch.trim().toLowerCase();
+  let list = o.filter(x => soFilter==='all' ? true : soFilter==='active' ? !['Delivered','Refunded'].includes(x.status) : x.status===soFilter);
+  if(q) list = list.filter(x => [x.order_no,x.achiever_name,x.phone,x.name_on_sash,x.momo_txn,x.institution].join(' ').toLowerCase().includes(q));
+
+  document.getElementById('soRoot').innerHTML = `
+    <div class="grid cards">
+      <div class="card card-gold"><div class="label">Payments to check</div><div class="value">${p.length}</div><div class="delta" style="color:var(--muted)">${p.length?'Check the MoMo statement':'All clear'}</div></div>
+      <div class="card"><div class="label">In production</div><div class="value">${count('Paid')+count('In production')}</div><div class="delta" style="color:var(--muted)">Paid, not yet ready</div></div>
+      <div class="card"><div class="label">Ready / out for delivery</div><div class="value">${count('Ready')+count('Out for delivery')}</div><div class="delta" style="color:var(--muted)">To hand over</div></div>
+      <div class="card"><div class="label">Samples revenue this month</div><div class="value">${soMoney(monthRev)}</div><div class="delta" style="color:var(--muted)">Confirmed, not refunded</div></div>
+    </div>
+
+    <div class="section">
+      <h2>Payments to check <small>Only confirm what you can see on the MoMo statement for ${soEsc(soData.momoNumber||'the Sash Afrique number')}</small></h2>
+      ${p.length ? p.map(r => `
+        <div class="so-pay" data-ref="${soEsc(r.ref)}">
+          <div class="so-top"><b>${soEsc(r.achiever_name)}${r.express==='Yes'?'<span class="tag exp">EXPRESS</span>':''}</b><span class="so-amt">${soMoney(r.amount_due)}</span></div>
+          <div class="so-meta"><a href="tel:${soEsc(r.phone)}">${soEsc(r.phone)}</a> · sent ${soWhen(r.submitted_at)} · ${soEsc(r.pattern_name)}, ${soEsc(r.mode)}</div>
+          <div class="so-txn">MoMo transaction ID<b>${soEsc(r.momo_txn)}</b>Paid from: ${soEsc(r.momo_sender)}</div>
+          ${soDetails(r)}
+          <div class="so-acts"><button class="btn-small" data-so="confirm">Confirm payment</button><button class="so-btn-no" data-so="reject">Reject</button></div>
+        </div>`).join('') : '<p style="color:var(--muted);font-size:13px;margin:0">Nothing to check right now.</p>'}
+    </div>
+
+    <div class="section">
+      <h2>Orders <small>${o.length} confirmed in total</small></h2>
+      <div class="log-toolbar" style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px">
+        <select id="soFilterSel" style="padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0f0f0f;color:var(--white);font-family:inherit">
+          <option value="active">Not yet delivered</option><option value="all">All orders</option>
+          ${statuses.map(s=>`<option value="${soEsc(s)}">${soEsc(s)}</option>`).join('')}
+        </select>
+        <input id="soSearchIn" placeholder="Search name, phone, SAS number, MoMo ID" value="${soEsc(soSearch)}" style="flex:1 1 220px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0f0f0f;color:var(--white);font-family:inherit">
+        <button class="btn-ghost" onclick="soLoad()">Refresh</button>
+      </div>
+      ${list.length ? list.map(r => `
+        <div class="so-order" data-order="${soEsc(r.order_no)}">
+          <div class="so-top"><b>${soEsc(r.order_no)} · ${soEsc(r.achiever_name)}${r.express==='Yes'?'<span class="tag exp">EXPRESS</span>':''}</b><span class="so-amt" style="font-size:16px">${soMoney(r.amount_paid)}</span></div>
+          <div class="so-meta"><span class="so-st ${soCls(r.status)}">${soEsc(r.status)}</span> · ready ${soEsc(r.ready_date)} · <a href="tel:${soEsc(r.phone)}">${soEsc(r.phone)}</a> · confirmed ${soWhen(r.confirmed_at)}${r.finance_status && r.finance_status!=='recorded' ? ' · <span style="color:#ff9d9a">finance '+soEsc(r.finance_status)+'</span>' : ''}</div>
+          ${soDetails(r)}
+          <div class="so-edit">
+            <select data-f="status">${statuses.map(s=>`<option${s===r.status?' selected':''}>${soEsc(s)}</option>`).join('')}</select>
+            <input type="text" data-f="notes" placeholder="Notes (e.g. with weaver, rider name)" value="${soEsc(r.notes)}">
+            <button class="btn-small" data-so="save">Save</button>
+            <label class="so-notify"><input type="checkbox" data-f="notify" checked> Text the achiever when it changes to Ready or Out for delivery</label>
+          </div>
+        </div>`).join('') : '<p style="color:var(--muted);font-size:13px;margin:0">No orders here.</p>'}
+      <div style="margin-top:14px;font-size:12px;color:var(--muted)">Signed in to samples orders on this device. <a href="#" style="color:var(--muted)" onclick="soSetToken('');soShowLogin();return false">Sign out</a></div>
+    </div>`;
+
+  const fs = document.getElementById('soFilterSel'); fs.value = soFilter; fs.onchange = () => { soFilter = fs.value; soRender(); };
+  const si = document.getElementById('soSearchIn');
+  si.oninput = () => { soSearch = si.value; clearTimeout(si._t); si._t = setTimeout(() => { soRender(); const n=document.getElementById('soSearchIn'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); }, 350); };
+  document.querySelectorAll('[data-so]').forEach(b => b.onclick = () => soAct(b));
+}
+
+async function soAct(btn){
+  const act = btn.dataset.so;
+  if(act === 'save'){
+    const card = btn.closest('[data-order]'); const orderNo = card.dataset.order;
+    const status = card.querySelector('[data-f=status]').value, notes = card.querySelector('[data-f=notes]').value, notify = card.querySelector('[data-f=notify]').checked;
+    btn.disabled = true;
+    try{ const d = await soApi({action:'adminUpdate', orderNo, status, notes, notify}); soToastMsg(`${d.orderNo} saved${d.sms==='sent'?' · achiever texted':''}`); soLoad(true); }
+    catch(e){ soToastMsg(e.message); btn.disabled = false; }
+    return;
+  }
+  const card = btn.closest('[data-ref]'); const ref = card.dataset.ref;
+  const r = soData.pending.find(x => x.ref === ref); if(!r) return;
+  if(act === 'confirm'){
+    if(!confirm(`Confirm ${soMoney(r.amount_due)} from ${r.momo_sender}?\nMoMo ID ${r.momo_txn}\n\nOnly confirm if it is on the MoMo statement. The achiever gets their order number by SMS and it is recorded in Revenue.`)) return;
+    card.querySelectorAll('button').forEach(b => b.disabled = true);
+    try{ const d = await soApi({action:'adminConfirm', ref}); soToastMsg(`${d.orderNo} created${d.finance==='recorded'?' · added to Revenue':''}`); soLoad(true); if(typeof initBackendSync==='function') initBackendSync(); }
+    catch(e){ soToastMsg(e.message); card.querySelectorAll('button').forEach(b => b.disabled = false); }
+  } else {
+    const reason = prompt(`Reject the payment from ${r.achiever_name}? They will get an SMS asking them to check their payment.\n\nReason:`, 'Payment not found on statement');
+    if(reason === null) return;
+    card.querySelectorAll('button').forEach(b => b.disabled = true);
+    try{ await soApi({action:'adminReject', ref, reason}); soToastMsg('Rejected'); soLoad(true); }
+    catch(e){ soToastMsg(e.message); card.querySelectorAll('button').forEach(b => b.disabled = false); }
+  }
+}
+// Keep the "to check" count on the menu fresh while the app is open.
+setInterval(() => { if(soToken() && document.getElementById('app')?.classList.contains('show')) soLoad(true); }, 120000);
+document.addEventListener('DOMContentLoaded', () => setTimeout(() => { if(soToken()) soLoad(true); }, 1500));
 </script>
 
 
