@@ -3927,7 +3927,7 @@ function soDetails(r){
     ${extra?`<div class="row"><span>${extra}</span><b>${soEsc(r.extra_text)}</b></div>`:''}
     <div class="row"><span>Deliver to</span><b>${soEsc(r.delivery_address)}, ${soEsc(r.delivery_area)}</b></div>
     ${r.email?`<div class="row"><span>Email</span><b>${soEsc(r.email)}</b></div>`:''}
-    ${r.momo_txn && r.order_no?`<div class="row"><span>MoMo ID</span><b>${soEsc(r.momo_txn)} (${soEsc(r.momo_sender)})</b></div>`:''}
+    ${r.momo_txn && r.confirmed_at?`<div class="row"><span>${r.pay_method==='bank'?'Bank ref':'MoMo ID'}</span><b>${soEsc(r.momo_txn)} (${soEsc(r.momo_sender)})</b></div>`:''}
   </details>`;
 }
 
@@ -3943,19 +3943,19 @@ function soRender(){
 
   document.getElementById('soRoot').innerHTML = `
     <div class="grid cards">
-      <div class="card card-gold"><div class="label">Payments to check</div><div class="value">${p.length}</div><div class="delta" style="color:var(--muted)">${p.length?'Check the MoMo statement':'All clear'}</div></div>
+      <div class="card card-gold"><div class="label">Payments to check</div><div class="value">${p.length}</div><div class="delta" style="color:var(--muted)">${p.length?'Check the MoMo or bank statement':'All clear'}</div></div>
       <div class="card"><div class="label">In production</div><div class="value">${count('Paid')+count('In production')}</div><div class="delta" style="color:var(--muted)">Paid, not yet ready</div></div>
       <div class="card"><div class="label">Ready / out for delivery</div><div class="value">${count('Ready')+count('Out for delivery')}</div><div class="delta" style="color:var(--muted)">To hand over</div></div>
       <div class="card"><div class="label">Samples revenue this month</div><div class="value">${soMoney(monthRev)}</div><div class="delta" style="color:var(--muted)">Confirmed, not refunded</div></div>
     </div>
 
     <div class="section">
-      <h2>Payments to check <small>Only confirm what you can see on the MoMo statement for ${soEsc(soData.momoNumber||'the Sash Afrique number')}</small></h2>
+      <h2>Payments to check <small>Only confirm what you can see on the MoMo or bank statement. Achievers use their order number as the reference.</small></h2>
       ${p.length ? p.map(r => `
         <div class="so-pay" data-ref="${soEsc(r.ref)}">
-          <div class="so-top"><b>${soEsc(r.achiever_name)}${r.express==='Yes'?'<span class="tag exp">EXPRESS</span>':''}</b><span class="so-amt">${soMoney(r.amount_due)}</span></div>
+          <div class="so-top"><b>${r.order_no?soEsc(r.order_no)+' · ':''}${soEsc(r.achiever_name)}${r.express==='Yes'?'<span class="tag exp">EXPRESS</span>':''}</b><span class="so-amt">${soMoney(r.amount_due)}</span></div>
           <div class="so-meta"><a href="tel:${soEsc(r.phone)}">${soEsc(r.phone)}</a> · sent ${soWhen(r.submitted_at)} · ${soEsc(r.pattern_name)}, ${soEsc(r.mode)}</div>
-          <div class="so-txn">MoMo transaction ID<b>${soEsc(r.momo_txn)}</b>Paid from: ${soEsc(r.momo_sender)}</div>
+          <div class="so-txn"><span class="tag ${r.pay_method==='bank'?'full':'deposit'}" style="margin-right:6px">${r.pay_method==='bank'?'BANK TRANSFER':'MOMO'}</span>${r.pay_method==='bank'?'Bank transaction reference':'MoMo transaction ID'}<b>${soEsc(r.momo_txn)}</b>Paid from: ${soEsc(r.momo_sender)}${r.order_no?` · reference should be <b style="display:inline;font-size:13px">${soEsc(r.order_no)}</b>`:''}</div>
           ${soDetails(r)}
           <div class="so-acts"><button class="btn-small" data-so="confirm">Confirm payment</button><button class="so-btn-no" data-so="reject">Reject</button></div>
         </div>`).join('') : '<p style="color:var(--muted);font-size:13px;margin:0">Nothing to check right now.</p>'}
@@ -4005,7 +4005,7 @@ async function soAct(btn){
   const card = btn.closest('[data-ref]'); const ref = card.dataset.ref;
   const r = soData.pending.find(x => x.ref === ref); if(!r) return;
   if(act === 'confirm'){
-    if(!confirm(`Confirm ${soMoney(r.amount_due)} from ${r.momo_sender}?\nMoMo ID ${r.momo_txn}\n\nOnly confirm if it is on the MoMo statement. The achiever gets their order number by SMS and it is recorded in Revenue.`)) return;
+    if(!confirm(`Confirm ${soMoney(r.amount_due)} from ${r.momo_sender} for ${r.order_no||'this order'}?\n${r.pay_method==='bank'?'Bank reference':'MoMo ID'} ${r.momo_txn}\n\nOnly confirm if it is on the ${r.pay_method==='bank'?'bank':'MoMo'} statement. The achiever gets their order number by SMS and it is recorded in Revenue.`)) return;
     card.querySelectorAll('button').forEach(b => b.disabled = true);
     try{ const d = await soApi({action:'adminConfirm', ref}); soToastMsg(`${d.orderNo} created${d.finance==='recorded'?' · added to Revenue':''}`); soLoad(true); if(typeof initBackendSync==='function') initBackendSync(); }
     catch(e){ soToastMsg(e.message); card.querySelectorAll('button').forEach(b => b.disabled = false); }
