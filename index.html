@@ -3925,7 +3925,7 @@ function soDetails(r){
     ${r.course?`<div class="row"><span>Course</span><b>${soEsc(r.course)}</b></div>`:''}
     <div class="row"><span>School logo</span><b>${r.logo_choice==='find' ? (r.institution2 ? soEsc(r.institution)+' on one side, '+soEsc(r.institution2)+' on the other' : soEsc(r.institution)+(r.logo_both_sides==='Yes'?', both sides':'')) : 'None'}</b></div>
     ${extra?`<div class="row"><span>${extra}</span><b>${soEsc(r.extra_text)}</b></div>`:''}
-    <div class="row"><span>Deliver to</span><b>${soEsc(r.delivery_address)}, ${soEsc(r.delivery_area)}</b></div>
+    <div class="row"><span>Deliver to</span><b>${soEsc([r.delivery_address, r.delivery_area].filter(Boolean).join(', '))}${/^https:\/\//.test(r.delivery_map||'') ? ` · <a href="${soEsc(r.delivery_map)}" target="_blank" rel="noopener" style="color:var(--gold)">Open map</a>` : ''}</b></div>
     ${r.email?`<div class="row"><span>Email</span><b>${soEsc(r.email)}</b></div>`:''}
     ${r.momo_txn && r.confirmed_at?`<div class="row"><span>${r.pay_method==='bank'?'Bank ref':'MoMo ID'}</span><b>${soEsc(r.momo_txn)} (${soEsc(r.momo_sender)})</b></div>`:''}
   </details>`;
