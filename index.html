@@ -296,6 +296,26 @@
   .so-edit{display:grid;grid-template-columns:180px 1fr auto;gap:10px;margin-top:12px;align-items:center;}
   .so-edit select,.so-edit input[type=text]{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0f0f0f;color:var(--white);font-size:13px;font-family:inherit;}
   .so-notify{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px;grid-column:1 / -1;}
+  .so-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+  .so-table{min-width:0!important;}
+  .so-table td{vertical-align:middle;}
+  .so-table td a{color:var(--white);}
+  .so-table .tag.exp{margin-left:6px;font-size:10px;}
+  .so-st-sel{padding:7px 8px;border-radius:8px;border:1px solid var(--line);background:#0f0f0f;color:var(--white);font:600 12.5px Inter,sans-serif;max-width:150px;}
+  .so-st-sel.s-paid{color:var(--gold);} .so-st-sel.s-in-production{color:#8fb4ff;} .so-st-sel.s-ready{color:var(--green);} .so-st-sel.s-out-for-delivery{color:#c9a0ff;} .so-st-sel.s-delivered{color:var(--muted);} .so-st-sel.s-refunded{color:var(--red);}
+  .so-view{padding:7px 14px;}
+  .so-sm-only{display:none;}
+  .so-modal{position:fixed;inset:0;background:rgba(0,0,0,.8);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding:4vh 14px;overflow-y:auto;}
+  .so-modal-in{background:var(--panel);border:1px solid var(--line);border-radius:14px;width:min(820px,100%);}
+  .so-modal-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 18px;border-bottom:1px solid var(--line);font-size:15px;}
+  .so-x{background:none;border:0;color:var(--muted);font-size:26px;line-height:1;cursor:pointer;}
+  .so-modal-body{display:grid;grid-template-columns:260px 1fr;gap:20px;padding:18px;}
+  .so-modal-pv{background:#0b0b0b;border-radius:10px;padding:6px;}
+  .so-modal-info{margin-top:0;}
+  .so-modal-notes{margin-top:14px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;}
+  .so-modal-notes label{grid-column:1 / -1;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em;}
+  .so-modal-notes input{padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0f0f0f;color:var(--white);font:13px Inter,sans-serif;}
+  @media (max-width:640px){ .so-sm-only{display:block;font-size:12px;color:var(--muted);margin-top:3px;line-height:1.45;} .so-sm-only a{color:var(--white)!important;} .so-view{padding:7px 10px;} .so-modal-body{grid-template-columns:1fr;} .so-modal-pv{max-width:240px;margin:0 auto;} .so-hide-sm{display:none;} .so-table th, .so-table td{padding:8px 6px;font-size:12.5px;} .so-st-sel{max-width:118px;font-size:12px;} }
   .so-grid{display:grid;grid-template-columns:190px 1fr;gap:18px;align-items:start;}
   .so-body{min-width:0;}
   .so-pv{display:block;width:190px;padding:4px;border-radius:10px;border:1px solid var(--line);background:#0b0b0b;cursor:zoom-in;}
@@ -3930,30 +3950,58 @@ function soUpdateBadge(){
   b.textContent = soData.pending.length ? String(soData.pending.length) : '';
 }
 
-function soDetails(r){
-  return `<div class="so-deliv"><span>Deliver to</span> ${soEsc([r.delivery_address, r.delivery_area].filter(Boolean).join(', ') || '—')}${/^https:\/\//.test(r.delivery_map||'') ? ` · <a href="${soEsc(r.delivery_map)}" target="_blank" rel="noopener">Open map</a>` : ''}</div>
-    <div class="so-deliv"><span>Sash</span> ${soEsc(r.pattern_name)} · ${soEsc(r.mode)}${r.express==='Yes'?' · express':''}${r.email?` · ${soEsc(r.email)}`:''}</div>`;
+let soRows = {};
+function soRow(r, key){ soRows[key] = r; return key; }
+function soLogo(r){
+  if (r.logo_choice !== 'find') return 'No logo';
+  if (r.institution2) return soEsc(r.institution) + ' on one side, ' + soEsc(r.institution2) + ' on the other';
+  return soEsc(r.institution) + (r.logo_both_sides === 'Yes' ? ', both sides' : '');
 }
-let soPvRows = {};
-function soPv(r, key){
-  soPvRows[key] = r;
-  return `<button type="button" class="so-pv" data-pv="${soEsc(key)}" title="Tap to enlarge"><span class="so-pv-wait">Drawing sash…</span></button>`;
-}
-function soDrawPreviews(){
-  if (!window.SashPreview) return;
-  document.querySelectorAll('.so-pv[data-pv]').forEach(async el => {
-    const r = soPvRows[el.dataset.pv]; if (!r) return;
-    try { el.innerHTML = await SashPreview.render(r); } catch(e){ el.innerHTML = '<span class="so-pv-wait">Preview unavailable</span>'; }
-  });
-  document.querySelectorAll('.so-pv[data-pv]').forEach(el => el.onclick = () => {
-    const ov = document.createElement('div'); ov.className = 'so-pv-big';
-    ov.innerHTML = `<div class="so-pv-big-in">${el.innerHTML}<div class="so-pv-cap">Tap anywhere to close</div></div>`;
-    ov.onclick = () => ov.remove(); document.body.appendChild(ov);
-  });
+function soOpenOrder(key){
+  const r = soRows[key]; if (!r) return;
+  const isOrder = !!r.confirmed_at;
+  const statuses = (soData && soData.statuses) || ['Paid','In production','Ready','Out for delivery','Delivered','Refunded'];
+  const extra = {verse:'Bible verse', quote:'Quote', adinkra:'Adinkra'}[r.extra_type];
+  const row = (k, v) => v ? `<div class="row"><span>${k}</span><b>${v}</b></div>` : '';
+  const ov = document.createElement('div'); ov.className = 'so-modal';
+  ov.innerHTML = `<div class="so-modal-in" role="dialog" aria-modal="true">
+    <div class="so-modal-head"><div><b>${soEsc(r.order_no || 'Payment to check')}</b> · ${soEsc(r.achiever_name)}${r.express==='Yes'?'<span class="tag exp">EXPRESS</span>':''}</div><button type="button" class="so-x" aria-label="Close">×</button></div>
+    <div class="so-modal-body">
+      <div class="so-modal-pv"><div class="so-pv-wait">Drawing sash…</div></div>
+      <div class="so-modal-info so-details">
+        ${row('Status', isOrder ? `<span class="so-st ${soCls(r.status)}">${soEsc(r.status)}</span>` : 'Waiting for payment check')}
+        ${row('Phone', `<a href="tel:${soEsc(r.phone)}" style="color:var(--gold)">${soEsc(r.phone)}</a>`)}
+        ${row('Pattern', soEsc(r.pattern_name) + ' · ' + soEsc(r.mode) + (r.express==='Yes' ? ' · express' : ''))}
+        ${row('Name on sash', soEsc(r.name_on_sash))}
+        ${row('Course', soEsc(r.course))}
+        ${row('School logo', soLogo(r))}
+        ${extra ? row(extra, soEsc(r.extra_text)) : ''}
+        ${row('Deliver to', soEsc([r.delivery_address, r.delivery_area].filter(Boolean).join(', ')) + (/^https:\/\//.test(r.delivery_map||'') ? ` · <a href="${soEsc(r.delivery_map)}" target="_blank" rel="noopener" style="color:var(--gold)">Open map</a>` : ''))}
+        ${row('Email', soEsc(r.email))}
+        ${row(isOrder ? 'Amount paid' : 'Amount due', soMoney(isOrder ? r.amount_paid : r.amount_due))}
+        ${row(r.pay_method==='bank' ? 'Bank reference' : 'MoMo ID', soEsc(r.momo_txn) + (r.momo_sender ? ' (' + soEsc(r.momo_sender) + ')' : ''))}
+        ${isOrder ? row('Ready by', soEsc(r.ready_date)) + row('Confirmed', soWhen(r.confirmed_at)) : row('Sent', soWhen(r.submitted_at))}
+        ${isOrder ? `<div class="so-modal-notes"><label>Notes</label><input type="text" id="soNotes" value="${soEsc(r.notes)}" placeholder="e.g. with weaver, rider name"><button class="btn-small" id="soNotesSave">Save notes</button></div>` : ''}
+      </div>
+    </div></div>`;
+  const close = () => ov.remove();
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  ov.querySelector('.so-x').onclick = close;
+  document.addEventListener('keydown', function esc(e){ if (e.key === 'Escape'){ close(); document.removeEventListener('keydown', esc); } });
+  document.body.appendChild(ov);
+  const pv = ov.querySelector('.so-modal-pv');
+  if (window.SashPreview) SashPreview.render(r).then(svg => pv.innerHTML = svg).catch(() => pv.innerHTML = '<div class="so-pv-wait">Preview unavailable</div>');
+  else pv.innerHTML = '<div class="so-pv-wait">Preview unavailable</div>';
+  const ns = ov.querySelector('#soNotesSave');
+  if (ns) ns.onclick = async () => {
+    ns.disabled = true;
+    try { await soApi({action:'adminUpdate', orderNo: r.order_no, notes: ov.querySelector('#soNotes').value}); soToastMsg('Notes saved'); r.notes = ov.querySelector('#soNotes').value; soLoad(true); }
+    catch(e){ soToastMsg(e.message); } ns.disabled = false;
+  };
 }
 
 function soRender(){
-  soPvRows = {};
+  soRows = {};
   const p = soData.pending, o = soData.orders, statuses = soData.statuses || ['Paid','In production','Ready','Out for delivery','Delivered','Refunded'];
   const month = new Date().toISOString().slice(0,7);
   const live = o.filter(x => x.status !== 'Refunded');
@@ -3974,13 +4022,11 @@ function soRender(){
     <div class="section">
       <h2>Payments to check <small>Only confirm what you can see on the MoMo or bank statement. Achievers use their order number as the reference.</small></h2>
       ${p.length ? p.map(r => `
-        <div class="so-pay so-grid" data-ref="${soEsc(r.ref)}">
-          ${soPv(r, 'p:' + r.ref)}
+        <div class="so-pay" data-ref="${soEsc(r.ref)}">
           <div class="so-body"><div class="so-top"><b>${r.order_no?soEsc(r.order_no)+' · ':''}${soEsc(r.achiever_name)}${r.express==='Yes'?'<span class="tag exp">EXPRESS</span>':''}</b><span class="so-amt">${soMoney(r.amount_due)}</span></div>
           <div class="so-meta"><a href="tel:${soEsc(r.phone)}">${soEsc(r.phone)}</a> · sent ${soWhen(r.submitted_at)} · ${soEsc(r.pattern_name)}, ${soEsc(r.mode)}</div>
           <div class="so-txn"><span class="tag ${r.pay_method==='bank'?'full':'deposit'}" style="margin-right:6px">${r.pay_method==='bank'?'BANK TRANSFER':'MOMO'}</span>${r.pay_method==='bank'?'Bank transaction reference':'MoMo transaction ID'}<b>${soEsc(r.momo_txn)}</b>Paid from: ${soEsc(r.momo_sender)}${r.order_no?` · reference should be <b style="display:inline;font-size:13px">${soEsc(r.order_no)}</b>`:''}</div>
-          ${soDetails(r)}
-          <div class="so-acts"><button class="btn-small" data-so="confirm">Confirm payment</button><button class="so-btn-no" data-so="reject">Reject</button></div>
+          <div class="so-acts"><button class="btn-small" data-so="confirm">Confirm payment</button><button class="so-btn-no" data-so="reject">Reject</button><button class="btn-ghost" data-view="${soRow(r, 'p:' + r.ref)}">View order</button></div>
         </div></div>`).join('') : '<p style="color:var(--muted);font-size:13px;margin:0">Nothing to check right now.</p>'}
     </div>
 
@@ -3994,19 +4040,17 @@ function soRender(){
         <input id="soSearchIn" placeholder="Search name, phone, SAS number, MoMo ID" value="${soEsc(soSearch)}" style="flex:1 1 220px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0f0f0f;color:var(--white);font-family:inherit">
         <button class="btn-ghost" onclick="soLoad()">Refresh</button>
       </div>
-      ${list.length ? list.map(r => `
-        <div class="so-order so-grid" data-order="${soEsc(r.order_no)}">
-          ${soPv(r, 'o:' + r.order_no)}
-          <div class="so-body"><div class="so-top"><b>${soEsc(r.order_no)} · ${soEsc(r.achiever_name)}${r.express==='Yes'?'<span class="tag exp">EXPRESS</span>':''}</b><span class="so-amt" style="font-size:16px">${soMoney(r.amount_paid)}</span></div>
-          <div class="so-meta"><span class="so-st ${soCls(r.status)}">${soEsc(r.status)}</span> · ready ${soEsc(r.ready_date)} · <a href="tel:${soEsc(r.phone)}">${soEsc(r.phone)}</a> · confirmed ${soWhen(r.confirmed_at)}${r.finance_status && r.finance_status!=='recorded' ? ' · <span style="color:#ff9d9a">finance '+soEsc(r.finance_status)+'</span>' : ''}</div>
-          ${soDetails(r)}
-          <div class="so-edit">
-            <select data-f="status">${statuses.map(s=>`<option${s===r.status?' selected':''}>${soEsc(s)}</option>`).join('')}</select>
-            <input type="text" data-f="notes" placeholder="Notes (e.g. with weaver, rider name)" value="${soEsc(r.notes)}">
-            <button class="btn-small" data-so="save">Save</button>
-            <label class="so-notify"><input type="checkbox" data-f="notify" checked> Text the achiever when it changes to Ready (dispatch message)</label>
-          </div>
-        </div></div>`).join('') : '<p style="color:var(--muted);font-size:13px;margin:0">No orders here.</p>'}
+      ${list.length ? `<div class="so-table-wrap"><table class="so-table">
+        <thead><tr><th>Order</th><th class="so-hide-sm">Name</th><th class="so-hide-sm">Phone</th><th class="so-hide-sm">Ready by</th><th>Status</th><th></th></tr></thead>
+        <tbody>${list.map(r => `<tr>
+          <td><b>${soEsc(r.order_no)}</b>${r.express==='Yes'?'<span class="tag exp">EXP</span>':''}<div class="so-sm-only">${soEsc(r.achiever_name)}<br><a href="tel:${soEsc(r.phone)}">${soEsc(r.phone)}</a></div></td>
+          <td class="so-hide-sm">${soEsc(r.achiever_name)}</td>
+          <td class="so-hide-sm"><a href="tel:${soEsc(r.phone)}">${soEsc(r.phone)}</a></td>
+          <td class="so-hide-sm">${soEsc(r.ready_date)}</td>
+          <td><select class="so-st-sel ${soCls(r.status)}" data-st="${soEsc(r.order_no)}" data-was="${soEsc(r.status)}">${statuses.map(x=>`<option${x===r.status?' selected':''}>${soEsc(x)}</option>`).join('')}</select></td>
+          <td><button class="btn-ghost so-view" data-view="${soRow(r, 'o:' + r.order_no)}">View</button></td>
+        </tr>`).join('')}</tbody></table></div>
+        <p style="color:var(--muted);font-size:12px;margin:10px 0 0">Changing a status saves straight away. Setting <b>Ready</b> texts the achiever that their sash is being dispatched.</p>` : '<p style="color:var(--muted);font-size:13px;margin:0">No orders here.</p>'}
       <div style="margin-top:14px;font-size:12px;color:var(--muted)">Signed in to samples orders on this device. <a href="#" style="color:var(--muted)" onclick="soSetToken('');soShowLogin();return false">Sign out</a></div>
     </div>`;
 
@@ -4014,9 +4058,19 @@ function soRender(){
   const si = document.getElementById('soSearchIn');
   si.oninput = () => { soSearch = si.value; clearTimeout(si._t); si._t = setTimeout(() => { soRender(); const n=document.getElementById('soSearchIn'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); }, 350); };
   document.querySelectorAll('[data-so]').forEach(b => b.onclick = () => soAct(b));
-  soDrawPreviews();
+  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => soOpenOrder(b.dataset.view));
+  document.querySelectorAll('[data-st]').forEach(sel => sel.onchange = () => soStatus(sel));
 }
 
+async function soStatus(sel){
+  const orderNo = sel.dataset.st, was = sel.dataset.was, status = sel.value;
+  const r = soData.orders.find(x => String(x.order_no) === orderNo);
+  if (status === 'Ready' && !confirm(`Set ${orderNo} to Ready?\n\n${r ? r.achiever_name : 'The achiever'} will get an SMS that their sash is being dispatched and the rider will call.`)){ sel.value = was; return; }
+  if (status === 'Refunded' && !confirm(`Mark ${orderNo} as Refunded?`)){ sel.value = was; return; }
+  sel.disabled = true;
+  try { const d = await soApi({action:'adminUpdate', orderNo, status, notify: true}); soToastMsg(`${orderNo}: ${status}${d.sms==='sent'?' · achiever texted':''}`); soLoad(true); }
+  catch(e){ soToastMsg(e.message); sel.value = was; sel.disabled = false; }
+}
 async function soAct(btn){
   const act = btn.dataset.so;
   if(act === 'save'){
