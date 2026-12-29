@@ -4048,7 +4048,7 @@ function soRender(){
   if(q) list = list.filter(x => [x.order_no,x.achiever_name,x.phone,x.name_on_sash,x.momo_txn,x.institution].join(' ').toLowerCase().includes(q));
 
   document.getElementById('soRoot').innerHTML = `
-    <div style="display:flex;justify-content:flex-end;margin:-6px 0 12px"><a class="btn-small" href="https://samples.sashafrique.com/stats.html#t=${encodeURIComponent(soToken())}" target="_blank" rel="noopener" style="text-decoration:none">Website stats ↗</a></div>
+    <div style="display:flex;justify-content:flex-end;margin:-6px 0 12px"><a class="btn-small" href="https://samples.sashafrique.com/stats.html#t=${encodeURIComponent(soToken())}" style="text-decoration:none">Website stats</a></div>
     <div class="grid cards">
       <div class="card card-gold"><div class="label">Payments to check</div><div class="value">${p.length}</div><div class="delta" style="color:var(--muted)">${p.length?'Check the MoMo or bank statement':'All clear'}</div></div>
       <div class="card"><div class="label">In production</div><div class="value">${count('Paid')+count('In production')}</div><div class="delta" style="color:var(--muted)">Paid, not yet ready</div></div>
