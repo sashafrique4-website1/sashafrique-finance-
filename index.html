@@ -4007,6 +4007,10 @@ function soOpenOrder(key){
         ${row(r.pay_method==='bank' ? 'Bank reference' : 'MoMo ID', soEsc(r.momo_txn) + (r.momo_sender ? ' (' + soEsc(r.momo_sender) + ')' : ''))}
         ${isOrder ? row('Ready by', soEsc(r.ready_date)) + row('Confirmed', soWhen(r.confirmed_at)) : row('Sent', soWhen(r.submitted_at))}
         ${isOrder ? `<div class="so-modal-notes"><label>Notes</label><input type="text" id="soNotes" value="${soEsc(r.notes)}" placeholder="e.g. with weaver, rider name"><button class="btn-small" id="soNotesSave">Save notes</button></div>` : ''}
+        ${currentRole === 'admin' ? `<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#262626)">
+          <button type="button" class="so-btn-no" id="soDelete">Delete ${isOrder ? 'this order' : 'this payment'}</button>
+          <div style="font-size:12px;color:var(--muted);margin-top:6px">For tests or mistakes only. No SMS is sent${isOrder ? ', and it is taken out of Revenue' : ''}.</div>
+        </div>` : ''}
       </div>
     </div></div>`;
   const close = () => ov.remove();
@@ -4017,6 +4021,13 @@ function soOpenOrder(key){
   const pv = ov.querySelector('.so-modal-pv');
   if (window.SashPreview) SashPreview.render(r).then(svg => pv.innerHTML = svg).catch(() => pv.innerHTML = '<div class="so-pv-wait">Preview unavailable</div>');
   else pv.innerHTML = '<div class="so-pv-wait">Preview unavailable</div>';
+  if (ov.querySelector('#soDelete')) ov.querySelector('#soDelete').onclick = async () => {
+    const what = isOrder ? `order ${r.order_no} (${r.achiever_name}, ${soMoney(r.amount_paid)})` : `the payment from ${r.achiever_name} (${soMoney(r.amount_due)}, ${r.pay_method==='bank'?'ref':'MoMo ID'} ${r.momo_txn})`;
+    if (!confirm(`Delete ${what}?\n\nUse this only for tests or mistakes. The achiever gets no SMS${isOrder ? ', and the amount is removed from Revenue' : ''}. You can't undo this here.`)) return;
+    const btn = ov.querySelector('#soDelete'); btn.disabled = true;
+    try { const d = await soApi({action:'adminDelete', kind: isOrder ? 'order' : 'pending', id: isOrder ? r.order_no : r.ref}); close(); soToastMsg(isOrder && d.finance === 'removed' ? 'Deleted, and removed from Revenue' : 'Deleted'); soLoad(true); }
+    catch(e){ soToastMsg(e.message); btn.disabled = false; }
+  };
   const ns = ov.querySelector('#soNotesSave');
   if (ns) ns.onclick = async () => {
     ns.disabled = true;
