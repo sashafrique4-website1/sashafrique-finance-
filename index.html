@@ -4052,7 +4052,7 @@ function soRender(){
           <div class="so-body"><div class="so-top"><b>${r.order_no?soEsc(r.order_no)+' · ':''}${soEsc(r.achiever_name)}${r.express==='Yes'?'<span class="tag exp">EXPRESS</span>':''}</b><span class="so-amt">${soMoney(r.amount_due)}</span></div>
           <div class="so-meta"><a href="tel:${soEsc(r.phone)}">${soEsc(r.phone)}</a> · sent ${soWhen(r.submitted_at)} · ${soEsc(r.pattern_name)}, ${soEsc(r.mode)}</div>
           <div class="so-txn"><span class="tag ${r.pay_method==='bank'?'full':'deposit'}" style="margin-right:6px">${r.pay_method==='bank'?'BANK TRANSFER':'MOMO'}</span>${r.pay_method==='bank'?'Bank transaction reference':'MoMo transaction ID'}<b>${soEsc(r.momo_txn)}</b>Paid from: ${soEsc(r.momo_sender)}${r.order_no?` · reference should be <b style="display:inline;font-size:13px">${soEsc(r.order_no)}</b>`:''}</div>
-          <div class="so-acts"><button class="btn-small" data-so="confirm">Confirm payment</button><button class="so-btn-no" data-so="reject">Reject</button><button class="btn-ghost" data-view="${soRow(r, 'p:' + r.ref)}">View order</button></div>
+          <div class="so-acts"><button class="btn-small" data-so="confirm">Confirm payment</button><button class="so-btn-no" data-so="reject">Reject</button><button class="btn-ghost" data-so-view="${soRow(r, 'p:' + r.ref)}">View order</button></div>
         </div></div>`).join('') : '<p style="color:var(--muted);font-size:13px;margin:0">Nothing to check right now.</p>'}
     </div>
 
@@ -4074,7 +4074,7 @@ function soRender(){
           <td class="so-hide-sm"><a href="tel:${soEsc(r.phone)}">${soEsc(r.phone)}</a></td>
           <td class="so-hide-sm">${soEsc(r.ready_date)}</td>
           <td><select class="so-st-sel ${soCls(r.status)}" data-st="${soEsc(r.order_no)}" data-was="${soEsc(r.status)}">${statuses.map(x=>`<option${x===r.status?' selected':''}>${soEsc(x)}</option>`).join('')}</select></td>
-          <td><button class="btn-ghost so-view" data-view="${soRow(r, 'o:' + r.order_no)}">View</button></td>
+          <td><button class="btn-ghost so-view" data-so-view="${soRow(r, 'o:' + r.order_no)}">View</button></td>
         </tr>`).join('')}</tbody></table></div>
         <p style="color:var(--muted);font-size:12px;margin:10px 0 0">Changing a status saves straight away. Setting <b>Ready</b> texts the achiever that their sash is being dispatched.</p>` : '<p style="color:var(--muted);font-size:13px;margin:0">No orders here.</p>'}
       <div style="margin-top:14px;font-size:12px;color:var(--muted)">Opened with your Finance OS login.</div>
@@ -4084,7 +4084,7 @@ function soRender(){
   const si = document.getElementById('soSearchIn');
   si.oninput = () => { soSearch = si.value; clearTimeout(si._t); si._t = setTimeout(() => { soRender(); const n=document.getElementById('soSearchIn'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); }, 350); };
   document.querySelectorAll('[data-so]').forEach(b => b.onclick = () => soAct(b));
-  document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => soOpenOrder(b.dataset.view));
+  document.querySelectorAll('#soRoot [data-so-view]').forEach(b => b.onclick = () => soOpenOrder(b.dataset.soView));
   document.querySelectorAll('[data-st]').forEach(sel => sel.onchange = () => soStatus(sel));
 }
 
