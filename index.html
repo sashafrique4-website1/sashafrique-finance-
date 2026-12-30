@@ -269,6 +269,8 @@
   .so-badge:empty{display:none;}
   .so-login{max-width:380px;}
   .so-err{color:#ff9d9a;font-size:12.5px;min-height:16px;margin-top:8px;}
+  .so-pay.so-jump{box-shadow:0 0 0 2px var(--gold);animation:soJump 1.2s ease 2;}
+  @keyframes soJump{50%{box-shadow:0 0 0 6px rgba(250,178,2,.35);}}
   .so-pay{background:var(--panel-2);border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:10px;padding:14px 16px;margin-bottom:12px;}
   .so-top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap;}
   .so-top b{font-size:15px;}
@@ -1333,6 +1335,9 @@ function showSaved(){
   const x = l[l.length-1], d = (x.job.action==='add' ? x.job.a : x.job.b) || {};
   setSyncStatus(`\u26a0 Everything else is saved, but the Sheet refused ${l.length} change${l.length===1?'':'s'}. Last one: ${x.job.action} ${x.job.entity} ${d.date||''} ${d.amount||''} (${x.why})`, true);
 }
+// Link from the "New payment to confirm" SMS: finance.sashafrique.com/#pay=P1234ABCDE opens that payment.
+let soJumpRef = null;
+(function(){ const m = location.hash.match(/^#pay=([A-Z0-9]{6,20})$/); if(m){ soJumpRef = m[1]; history.replaceState(null, '', location.pathname); } })();
 // Entries carried over from the old Google link: finance.sashafrique.com/#rescue=...
 let rescueJobs = null;
 (function(){
@@ -1549,6 +1554,7 @@ async function startApp(info){
   document.getElementById('app').classList.add('show');
   document.getElementById('login').style.display = 'none';
   applyRoleUI(); renderAll();
+  if(soJumpRef) showView('samplesorders');
   setTimeout(importRescued, 300);
 }
 
@@ -4091,6 +4097,12 @@ function soRender(){
       <div style="margin-top:14px;font-size:12px;color:var(--muted)">Opened with your Finance OS login.</div>
     </div>`;
 
+  if(soJumpRef){
+    const ref = soJumpRef; soJumpRef = null;
+    const card = document.querySelector('.so-pay[data-ref="'+ref+'"]');
+    if(card){ card.classList.add('so-jump'); setTimeout(()=>card.scrollIntoView({behavior:'smooth', block:'center'}), 80); }
+    else soToastMsg('That payment has already been checked.');
+  }
   const fs = document.getElementById('soFilterSel'); fs.value = soFilter; fs.onchange = () => { soFilter = fs.value; soRender(); };
   const si = document.getElementById('soSearchIn');
   si.oninput = () => { soSearch = si.value; clearTimeout(si._t); si._t = setTimeout(() => { soRender(); const n=document.getElementById('soSearchIn'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); }, 350); };
