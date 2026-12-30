@@ -4042,6 +4042,11 @@ function soOpenOrder(key){
   };
 }
 
+function soChoice(r){
+  if(r.status !== 'Ready' || !r.delivery_choice) return r.status === 'Ready' ? '<div style="font-size:11.5px;color:var(--muted);margin-top:4px">Waiting for the achiever\'s answer</div>' : '';
+  const m = {ready:['#2ecc71','Ready to receive · dispatch'], notready:['#ff9f43','Not ready yet'], location:['#FAB202','New location, not ready yet']}[r.delivery_choice] || ['#999', r.delivery_choice];
+  return `<div style="font-size:11.5px;font-weight:600;color:${m[0]};margin-top:4px">${m[1]} · ${soWhen(r.delivery_choice_at)}</div>`;
+}
 function soRender(){
   soRows = {};
   const p = soData.pending, o = soData.orders, statuses = soData.statuses || ['Paid','In production','Ready','Out for delivery','Delivered','Refunded'];
@@ -4090,10 +4095,10 @@ function soRender(){
           <td class="so-hide-sm">${soEsc(r.achiever_name)}</td>
           <td class="so-hide-sm"><a href="tel:${soEsc(r.phone)}">${soEsc(r.phone)}</a></td>
           <td class="so-hide-sm">${soEsc(r.ready_date)}</td>
-          <td><select class="so-st-sel ${soCls(r.status)}" data-st="${soEsc(r.order_no)}" data-was="${soEsc(r.status)}">${statuses.map(x=>`<option${x===r.status?' selected':''}>${soEsc(x)}</option>`).join('')}</select></td>
+          <td><select class="so-st-sel ${soCls(r.status)}" data-st="${soEsc(r.order_no)}" data-was="${soEsc(r.status)}">${statuses.map(x=>`<option${x===r.status?' selected':''}>${soEsc(x)}</option>`).join('')}</select>${soChoice(r)}</td>
           <td><button class="btn-ghost so-view" data-so-view="${soRow(r, 'o:' + r.order_no)}">View</button></td>
         </tr>`).join('')}</tbody></table></div>
-        <p style="color:var(--muted);font-size:12px;margin:10px 0 0">Changing a status saves straight away. Setting <b>Ready</b> texts the achiever that their sash is being dispatched.</p>` : '<p style="color:var(--muted);font-size:13px;margin:0">No orders here.</p>'}
+        <p style="color:var(--muted);font-size:12px;margin:10px 0 0">Changing a status saves straight away. Setting <b>Ready</b> texts the achiever a link to say if they're ready to receive, not ready, or want a new location. Their answer shows under the status and is texted to dispatch.</p>` : '<p style="color:var(--muted);font-size:13px;margin:0">No orders here.</p>'}
       <div style="margin-top:14px;font-size:12px;color:var(--muted)">Opened with your Finance OS login.</div>
     </div>`;
 
