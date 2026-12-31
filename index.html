@@ -243,10 +243,12 @@
       display:block;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:55;
     }
     main{padding:18px 14px 40px;overflow-x:hidden;}
-    .topbar{align-items:flex-start;gap:10px;}
+    .topbar{align-items:center;gap:10px;flex-wrap:wrap;}
+    .topbar > div:first-child{flex:1;min-width:0;}
+    .mc-btn{order:1;margin-right:0;}
     .topbar h1{font-size:21px;}
     .topbar-widgets{order:3;width:100%;margin-top:4px;flex-wrap:wrap;}
-    .who{order:2;font-size:11.5px;}
+    .who{order:4;width:100%;font-size:11.5px;}
     .cards{grid-template-columns:repeat(2,1fr)!important;}
     .form-row{grid-template-columns:1fr 1fr!important;}
     .two-col{grid-template-columns:1fr!important;}
@@ -265,6 +267,40 @@
   }
 
   /* ---------- SAMPLES ORDERS ---------- */
+  /* Messages: icon in the top bar, panel on the right */
+  .mc-btn{position:relative;flex:none;margin-left:auto;margin-right:12px;width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--gold);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+  .mc-btn:hover,.mc-btn:focus-visible{border-color:var(--gold);outline:none;}
+  .mc-btn svg{width:22px;height:22px;}
+  .mc-btn.has{background:var(--gold);color:#111;border-color:var(--gold);}
+  .mc-count{position:absolute;top:-5px;right:-5px;min-width:21px;height:21px;padding:0 5px;border-radius:11px;background:#e5383b;color:#fff;font:800 11.5px/21px Inter,sans-serif;text-align:center;box-shadow:0 0 0 2px #0a0a0a;}
+  .mc-count[hidden]{display:none;}
+  .mc-shade{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:280;}
+  .mc-panel{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);background:#0f0f0f;border-left:1px solid var(--line);z-index:281;display:flex;flex-direction:column;}
+  .mc-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--panel);}
+  .mc-head .t{flex:1;min-width:0;} .mc-head b{display:block;font-size:16px;color:var(--white);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mc-head small{display:block;color:var(--muted);font-size:12px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .mc-ic{flex:none;width:40px;height:40px;border:0;border-radius:50%;background:transparent;color:var(--gold);font-size:26px;line-height:1;cursor:pointer;}
+  .mc-body{flex:1;overflow-y:auto;padding:12px 14px;-webkit-overflow-scrolling:touch;}
+  .mc-row{display:block;width:100%;text-align:left;cursor:pointer;font-family:inherit;color:var(--white);background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px;}
+  .mc-row.new{border-color:var(--gold);}
+  .mc-row .a{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;} .mc-row .a span{flex:none;font-size:12px;color:var(--muted);}
+  .mc-row .a span.n{background:var(--gold);color:#111;font-weight:800;font-size:10.5px;border-radius:20px;padding:2px 8px;}
+  .mc-row .l{margin-top:4px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;} .mc-row.new .l{color:var(--white);}
+  .mc-thread{display:flex;flex-direction:column;gap:8px;}
+  .mc-b{max-width:85%;padding:10px 12px;border-radius:14px;font-size:14.5px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;}
+  .mc-b.a{align-self:flex-start;background:#232323;border-bottom-left-radius:4px;} .mc-b.t{align-self:flex-end;background:var(--gold);color:#111;border-bottom-right-radius:4px;}
+  .mc-b small{display:block;font-size:11px;opacity:.65;margin-top:4px;}
+  .mc-b button{display:block;border:0;background:rgba(0,0,0,.2);color:inherit;font:600 13px Inter,sans-serif;border-radius:10px;padding:8px 10px;margin-bottom:4px;cursor:pointer;text-align:left;overflow-wrap:anywhere;}
+  .mc-b button.p{padding:0;background:none;} .mc-b img{display:block;max-width:220px;max-height:240px;min-width:70px;min-height:50px;border-radius:10px;background:#333;}
+  .mc-foot{border-top:1px solid var(--line);background:var(--panel);padding:12px 14px calc(12px + env(safe-area-inset-bottom));}
+  .mc-foot textarea{width:100%;min-height:70px;resize:none;background:#0a0a0a;color:var(--white);border:1px solid #3a3a3a;border-radius:12px;padding:11px 12px;font:16px Inter,sans-serif;}
+  .mc-foot textarea:focus{outline:none;border-color:var(--gold);}
+  .mc-send{display:grid;grid-template-columns:48px 1fr;gap:8px;margin-top:8px;}
+  .mc-send button{min-height:46px;border-radius:12px;font:700 14.5px Inter,sans-serif;cursor:pointer;border:1px solid #3a3a3a;background:transparent;color:var(--white);}
+  .mc-send button.g{background:var(--gold);border-color:var(--gold);color:#111;} .mc-send button:disabled{opacity:.55;}
+  .mc-send svg{width:20px;height:20px;vertical-align:middle;}
+  .mc-file{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--white);background:#0a0a0a;border:1px solid var(--line);border-radius:10px;padding:6px 10px;margin-bottom:8px;} .mc-file span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;} .mc-file button{border:0;background:none;color:var(--muted);font-size:18px;cursor:pointer;width:34px;height:34px;}
+  .mc-note{font-size:12px;color:var(--muted);margin:8px 0 0;line-height:1.45;} .mc-err{color:#ff9d9a;font-size:13px;margin:0 0 8px;}
   .so-badge{margin-left:auto;background:var(--gold);color:#111;border-radius:20px;font-size:10.5px;font-weight:800;padding:1px 7px;}
   .so-badge:empty{display:none;}
   .so-login{max-width:380px;}
@@ -496,6 +532,11 @@
           <div class="sub" id="pageSub">Today · <span id="todayDate">5 July 2026</span></div>
         </div>
       </div>
+
+      <button type="button" class="mc-btn" id="mcBtn" onclick="mcToggle()" aria-label="Messages from achievers" title="Messages from achievers">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.5 8.5 8.6 8.6 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8A8.5 8.5 0 0 1 12.5 3 8.5 8.5 0 0 1 21 11.5z"/><path d="M8.5 10h8M8.5 13.5h5"/></svg>
+        <span class="mc-count" id="mcCount" hidden></span>
+      </button>
 
       <!-- Officer: tap to clock in/out directly; tap KPI pill for a quick performance popover -->
       <div class="topbar-widgets" id="topbarWidgetsOfficer">
@@ -1552,6 +1593,7 @@ async function startApp(info){
   renderAll();
   if(!(await initBackendSync())) return;
   document.getElementById('app').classList.add('show');
+  setTimeout(mcRefresh, 1200);
   document.getElementById('login').style.display = 'none';
   applyRoleUI(); renderAll();
   if(soJumpRef) showView('samplesorders');
@@ -3972,17 +4014,16 @@ function soShowLogin(msg){
 
 async function soLoad(quiet){
   if(!quiet) document.getElementById('soRoot').innerHTML = '<p style="color:var(--muted)">Loading orders…</p>';
-  try{ const [d, x, c] = await Promise.all([soApi({action:'adminList'}), soApi({action:'adminExpressList'}).catch(()=>null), soApi({action:'adminChats'}).catch(()=>null)]); soData = d; soChats = c || {chats:[], waiting:0}; soX = x || {open:[], done:{}, off:true}; soRender(); soUpdateBadge(); }
+  try{ const [d, x] = await Promise.all([soApi({action:'adminList'}), soApi({action:'adminExpressList'}).catch(()=>null)]); soData = d; soX = x || {open:[], done:{}, off:true}; soRender(); soUpdateBadge(); }
   catch(e){ if(soToken()) document.getElementById('soRoot').innerHTML = `<div class="section"><p class="so-err">${soEsc(e.message)}</p><button class="btn-small" onclick="soLoad()">Try again</button></div>`; }
 }
 
 function soUpdateBadge(){
   const b = document.getElementById('soNavBadge'); if(!b || !soData) return;
-  const n = soData.pending.length + soX.open.length + (soChats.waiting || 0); b.textContent = n ? String(n) : '';
+  const n = soData.pending.length + soX.open.length; b.textContent = n ? String(n) : '';
 }
 
 let soX = {open:[], done:{}, off:true};   // Express top-ups. off = the order system has not been updated yet
-let soChats = {chats:[], waiting:0};      // achiever messages from the tracking page
 let soRows = {};
 function soRow(r, key){ soRows[key] = r; return key; }
 function soLogo(r){
@@ -4015,7 +4056,7 @@ function soOpenOrder(key){
         ${row(r.pay_method==='bank' ? 'Bank reference' : 'MoMo ID', soEsc(r.momo_txn) + (r.momo_sender ? ' (' + soEsc(r.momo_sender) + ')' : ''))}
         ${isOrder ? row('Ready by', soEsc(r.ready_date)) + row('Confirmed', soWhen(r.confirmed_at)) : row('Sent', soWhen(r.submitted_at))}
         ${isOrder ? `<div class="so-modal-notes"><label>Notes</label><input type="text" id="soNotes" value="${soEsc(r.notes)}" placeholder="e.g. with weaver, rider name"><button class="btn-small" id="soNotesSave">Save notes</button></div>
-        <button type="button" class="btn-small" style="margin-top:12px" onclick="soChatOpen('${soEsc(r.order_no)}')">Message ${soEsc(String(r.achiever_name||'achiever').split(' ')[0])}</button>` : ''}
+        <button type="button" class="btn-small" style="margin-top:12px" onclick="this.closest('.so-modal').remove();mcOpen('${soEsc(r.order_no)}')">Message ${soEsc(String(r.achiever_name||'achiever').split(' ')[0])}</button>` : ''}
         ${isOrder ? soXForm(r) : ''}
         ${currentRole === 'admin' ? `<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#262626)">
           <button type="button" class="so-btn-no" id="soDelete">Delete ${isOrder ? 'this order' : 'this payment'}</button>
@@ -4057,21 +4098,127 @@ function soOpenOrder(key){
   };
 }
 
-/* ---------- Messages: achievers write from their tracking page. A conversation opens in the chat page, already signed in. ---------- */
-let soChatAll = false;
-function soChatOpen(no){ window.open('https://samples.sashafrique.com/orders-admin.html#t=' + encodeURIComponent(soToken()) + '&chat=' + encodeURIComponent(no), '_blank'); }
-function soChatBox(){
-  const all = [...soChats.chats].sort((a,b) => (b.waiting?1:0) - (a.waiting?1:0)), show = soChatAll ? all : all.slice(0,5);
-  return `<div class="section" id="soMsgs">
-    <h2>Messages ${soChats.waiting ? `<span class="tag exp">${soChats.waiting} to answer</span>` : ''} <small>Achievers write from their tracking page. Tap one to read and reply.</small></h2>
-    ${show.length ? show.map(c => `<button type="button" onclick="soChatOpen('${soEsc(c.orderNo)}')" style="display:block;width:100%;text-align:left;cursor:pointer;font-family:inherit;color:var(--white);background:var(--panel-2);border:1px solid var(--line);${c.waiting?'border-left:3px solid var(--gold);':''}border-radius:10px;padding:12px 14px;margin-bottom:8px">
-      <span style="display:flex;justify-content:space-between;gap:12px;align-items:center"><b style="font-size:14px">${soEsc(c.orderNo)} · ${soEsc(c.name)}</b>${c.waiting ? '<span class="tag exp">REPLY</span>' : `<span style="font-size:12px;color:var(--muted)">${soWhen(c.lastAt)}</span>`}</span>
-      <span style="display:block;margin-top:4px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${soEsc(c.last)}</span></button>`).join('')
-      : '<p style="color:var(--muted);font-size:13px;margin:0">No messages yet.</p>'}
-    ${all.length > 5 ? `<button type="button" class="btn-ghost" onclick="soChatAll=!soChatAll;soRender()">${soChatAll ? 'Show fewer' : 'Show all ' + all.length}</button>` : ''}
-    <p style="color:var(--muted);font-size:12px;margin:10px 0 0">To write first, open any order below with <b>View</b> and tap <b>Message</b>.</p>
-  </div>`;
+/* ---------- Messages from achievers ----------
+   Achievers write from their order tracking page. The icon in the top bar shows how many are new;
+   the panel lists the conversations and lets the team read and reply without leaving the dashboard. */
+const mc = {chats:[], open:false, no:'', chat:null, pend:null, busy:false, err:'', loaded:false, files:{}};
+const mcEl = id => document.getElementById(id);
+const mcOn = () => mcEl('app')?.classList.contains('show') && !!fosToken;
+/* What this person has already opened (kept on this device), so the red number only counts what is really new. */
+function mcSeen(){ try{ return JSON.parse(localStorage.getItem('mc_seen') || '{}'); }catch(e){ return {}; } }
+function mcMark(no, at){ const s = mcSeen(); s[no] = String(at); try{ localStorage.setItem('mc_seen', JSON.stringify(s)); }catch(e){} }
+const mcNew = c => c.waiting && String(c.lastAt) > (mcSeen()[c.orderNo] || '');
+async function mcApi(body, again){
+  if(!soToken()){
+    const r = await (await fetch(SO_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({action:'fosLogin', fosToken})})).json();
+    if(!r.ok) throw new Error(r.error || 'Could not open messages.'); soSetToken(r.data.token);
+  }
+  const out = await (await fetch(SO_API, {method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({...body, token:soToken()})})).json();
+  if(!out.ok){ if(/sign in again/i.test(out.error||'') && !again){ soSetToken(''); return mcApi(body, true); } throw new Error(out.error || 'Something went wrong.'); }
+  return out.data;
 }
+const mcSay = e => /fetch|network/i.test(e.message) ? 'No connection. Check your internet and try again.' : e.message;
+function mcCount(){
+  const n = mc.chats.filter(mcNew).length, b = mcEl('mcBtn'), c = mcEl('mcCount');
+  c.hidden = !n; c.textContent = n > 99 ? '99+' : n; b.classList.toggle('has', n > 0);
+  b.setAttribute('aria-label', n ? `Messages from achievers, ${n} new` : 'Messages from achievers');
+}
+async function mcRefresh(){
+  if(!mcOn() || document.hidden) return;
+  try{ mc.chats = (await mcApi({action:'adminChats'})).chats; mc.loaded = true; mc.err = ''; mcCount(); if(mc.open && !mc.no) mcList(); }
+  catch(e){ if(mc.open && !mc.no){ mc.err = mcSay(e); mcList(); } }
+}
+function mcToggle(){ mc.open ? mcClose() : mcOpen(); }
+function mcOpen(no){
+  mc.open = true;
+  if(!mcEl('mcPanel')){
+    const s = document.createElement('div'); s.className = 'mc-shade'; s.id = 'mcShade'; s.onclick = mcClose;
+    const p = document.createElement('div'); p.className = 'mc-panel'; p.id = 'mcPanel'; p.setAttribute('role','dialog'); p.setAttribute('aria-label','Messages from achievers');
+    document.body.append(s, p);
+  }
+  if(no) mcChat(no); else { mc.no = ''; mcList(); mcRefresh(); }
+}
+function mcClose(){
+  const t = mcEl('mcText');
+  if(((t && t.value.trim()) || mc.pend) && !confirm('Close without sending your reply?')) return;
+  mc.open = false; mc.no = ''; mc.chat = null; mc.pend = null; mcEl('mcPanel')?.remove(); mcEl('mcShade')?.remove(); mcCount();
+}
+document.addEventListener('keydown', e => { if(e.key === 'Escape' && mc.open) mcClose(); });
+function mcList(){
+  const p = mcEl('mcPanel'); if(!p) return;
+  const list = [...mc.chats].sort((a,b) => (mcNew(b)-mcNew(a)) || String(b.lastAt).localeCompare(String(a.lastAt)));
+  p.innerHTML = `<div class="mc-head"><div class="t"><b>Messages</b><small>From achievers, on their tracking page</small></div><button type="button" class="mc-ic" onclick="mcClose()" aria-label="Close messages">×</button></div>
+    <div class="mc-body">${mc.err ? `<p class="mc-err">${soEsc(mc.err)}</p>` : ''}${list.length ? list.map(c => { const n = mcNew(c); return `<button type="button" class="mc-row${n?' new':''}" data-mc="${soEsc(c.orderNo)}">
+      <div class="a"><b>${soEsc(c.orderNo)} · ${soEsc(c.name)}</b>${n ? '<span class="n">NEW</span>' : `<span>${soWhen(c.lastAt)}</span>`}</div><div class="l">${soEsc(c.last)}</div></button>`; }).join('')
+      : `<p class="mc-note" style="text-align:center;padding:40px 10px">${mc.loaded ? 'No messages yet. When an achiever writes to you, it shows here.' : mc.err ? '' : 'Loading messages…'}</p>`}
+      <p class="mc-note">To write first, go to Samples Orders, open the order with View, and tap Message.</p></div>`;
+  p.querySelectorAll('[data-mc]').forEach(b => b.onclick = () => mcChat(b.dataset.mc));
+}
+async function mcChat(no){
+  const p = mcEl('mcPanel'); mc.no = no; mc.chat = null; mc.pend = null;
+  p.innerHTML = `<div class="mc-head"><button type="button" class="mc-ic" onclick="mcBack()" aria-label="Back to all messages">‹</button><div class="t"><b>${soEsc(no)}</b><small>Opening…</small></div><button type="button" class="mc-ic" onclick="mcClose()" aria-label="Close messages">×</button></div><div class="mc-body"></div>`;
+  try{ const c = await mcApi({action:'adminChat', orderNo:no}); if(mc.no !== no) return; mc.chat = c; }
+  catch(e){ if(mc.no === no) p.querySelector('.mc-body').innerHTML = `<p class="mc-err">${soEsc(mcSay(e))}</p><button type="button" class="btn-small" onclick="mcChat('${soEsc(no)}')">Try again</button>`; return; }
+  const c = mc.chat, first = String(c.name||'').split(' ')[0] || 'the achiever';
+  p.innerHTML = `<div class="mc-head"><button type="button" class="mc-ic" onclick="mcBack()" aria-label="Back to all messages">‹</button>
+      <div class="t"><b>${soEsc(c.name)}</b><small>${soEsc(c.orderNo)} · ${soEsc(c.status)} · ready ${soEsc(c.readyDate)}</small></div><button type="button" class="mc-ic" onclick="mcClose()" aria-label="Close messages">×</button></div>
+    <div class="mc-body" id="mcBody"><div class="mc-thread" id="mcThread"></div></div>
+    <div class="mc-foot"><p class="mc-err" id="mcErr" hidden></p><div id="mcPend"></div><textarea id="mcText" maxlength="600" placeholder="Write your reply…" aria-label="Your reply to ${soEsc(first)}"></textarea>
+      <div class="mc-send"><button type="button" onclick="mcEl('mcFile').click()" aria-label="Add a photo or PDF" title="Add a photo or PDF"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/></svg></button><button type="button" class="g" id="mcSend" onclick="mcSend()">Send reply</button></div>
+      <input type="file" id="mcFile" accept="image/*,application/pdf" hidden><p class="mc-note" id="mcHint"></p></div>`;
+  mcEl('mcFile').onchange = e => { const f = e.target.files[0]; e.target.value = ''; mcPick(f); };
+  mcThread(true); if(window.innerWidth > 700) mcEl('mcText').focus();
+}
+function mcThread(end){
+  const c = mc.chat, box = mcEl('mcThread'); if(!c || !box) return;
+  const first = String(c.name||'').split(' ')[0] || 'They', body = mcEl('mcBody'), low = end || body.scrollHeight - body.scrollTop - body.clientHeight < 60;
+  box.innerHTML = c.messages.map(m => `<div class="mc-b ${m.from==='team'?'t':'a'}">${!m.file ? '' : m.file.type==='application/pdf' ? `<button type="button" data-mf="${soEsc(m.file.id)}" data-mt="${soEsc(m.file.type)}">PDF · ${soEsc(m.file.name)}</button>` : `<button type="button" class="p" data-mf="${soEsc(m.file.id)}" data-mt="${soEsc(m.file.type)}"><img data-ms="${soEsc(m.file.id)}" alt="${soEsc(m.file.name)}"></button>`}${soEsc(m.text)}<small>${m.from==='team'?'Sash Afrique':soEsc(first)} · ${soWhen(m.at)}</small></div>`).join('') || '<p class="mc-note" style="text-align:center;padding:30px 0">No messages yet. Write the first one below.</p>';
+  mcEl('mcHint').textContent = c.onPage ? `${first} is on their tracking page now and will see your reply there.` : `${first} gets one SMS saying you replied.`;
+  const last = c.messages[c.messages.length-1]; if(last){ mcMark(c.orderNo, last.at); const r = mc.chats.find(x => x.orderNo === c.orderNo); if(r) mcMark(c.orderNo, String(r.lastAt) > String(last.at) ? r.lastAt : last.at); } mcCount();
+  box.querySelectorAll('[data-ms]').forEach(async i => { try{ i.src = await mcGet(c.orderNo, i.dataset.ms); if(low) body.scrollTop = body.scrollHeight; }catch(e){ i.alt = 'Could not load photo'; } });
+  box.querySelectorAll('[data-mf]').forEach(b => b.onclick = async () => { const w = window.open('', '_blank'); try{ const u = await mcGet(c.orderNo, b.dataset.mf, b.dataset.mt); if(w) w.location = u; }catch(e){ if(w) w.close(); mcFail('Could not open the file. Please try again.'); } });
+  if(low) body.scrollTop = body.scrollHeight;
+}
+async function mcGet(no, id, type){
+  if(mc.files[id]) return mc.files[id];
+  const d = await mcApi({action:'adminChatFile', orderNo:no, fileId:id}), b = atob(d.data), a = new Uint8Array(b.length); for(let i=0;i<b.length;i++) a[i] = b.charCodeAt(i);
+  return mc.files[id] = URL.createObjectURL(new Blob([a], {type:d.type || type || 'image/jpeg'}));
+}
+function mcFail(m){ const e = mcEl('mcErr'); if(e){ e.textContent = m; e.hidden = !m; } }
+async function mcPick(f){
+  if(!f) return; mcFail('');
+  const img = /^image\//.test(f.type), pdf = f.type === 'application/pdf'; if(!img && !pdf) return mcFail('Only photos and PDF files can be sent.');
+  try{
+    let out = f;
+    if(img && f.type !== 'image/gif'){                       // make phone photos small enough to send quickly
+      const i = await new Promise((ok,no) => { const x = new Image(); x.onload = () => ok(x); x.onerror = no; x.src = URL.createObjectURL(f); });
+      const k = Math.min(1, 1600/Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas'); c.width = Math.round(i.naturalWidth*k); c.height = Math.round(i.naturalHeight*k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(i,0,0,c.width,c.height); URL.revokeObjectURL(i.src);
+      const b = await new Promise(ok => c.toBlob(ok,'image/jpeg',.82)); if(b) out = new File([b], (f.name||'photo').replace(/\.[^.]+$/,'')+'.jpg', {type:'image/jpeg'});
+    }
+    if(out.size > 5*1024*1024) return mcFail('This file is too big. Please send one under 5 MB.');
+    const data = await new Promise((ok,no) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = no; r.readAsDataURL(out); });
+    mc.pend = {name:out.name || (pdf?'document.pdf':'photo.jpg'), type:out.type, data}; mcPendShow();
+  }catch(e){ mcFail('This photo could not be opened. Please take a screenshot of it and send that.'); }
+}
+function mcPendShow(){ const b = mcEl('mcPend'); if(b) b.innerHTML = mc.pend ? `<div class="mc-file"><span>${soEsc(mc.pend.name)}</span><button type="button" onclick="mc.pend=null;mcPendShow()" aria-label="Remove file">×</button></div>` : ''; }
+async function mcSend(){
+  const t = mcEl('mcText'), b = mcEl('mcSend'), text = t.value.trim(), no = mc.no; if(mc.busy) return; if(!text && !mc.pend){ t.focus(); return; }
+  mc.busy = true; b.disabled = true; b.textContent = 'Sending…'; mcFail('');
+  try{ const c = await mcApi({action:'adminChatSend', orderNo:no, text, file:mc.pend}); mc.pend = null; if(mc.no === no){ mc.chat = c; t.value = ''; mcPendShow(); mcThread(true); } soToastMsg('Reply sent'); mcRefresh(); }
+  catch(e){ mcFail(mcSay(e)); }
+  mc.busy = false; if(b.isConnected){ b.disabled = false; b.textContent = 'Send reply'; }
+}
+function mcBack(){
+  const t = mcEl('mcText'); if(((t && t.value.trim()) || mc.pend) && !confirm('Leave without sending your reply?')) return;
+  mc.no = ''; mc.chat = null; mc.pend = null; mcList(); mcRefresh();
+}
+async function mcPoll(){                                      // the open conversation
+  if(!mc.open || !mc.no || !mc.chat || mc.busy || document.hidden) return; const no = mc.no;
+  try{ const c = await mcApi({action:'adminChat', orderNo:no}); if(mc.no !== no || mc.busy) return; const grew = c.messages.length !== mc.chat.messages.length || c.onPage !== mc.chat.onPage; mc.chat = c; if(grew) mcThread(); }catch(e){}
+}
+setInterval(mcPoll, 10000); setInterval(mcRefresh, 45000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden){ mcRefresh(); mcPoll(); } });
 
 /* ---------- Express top-ups ---------- */
 function soXCards(){
@@ -4163,8 +4310,6 @@ function soRender(){
           <div class="so-acts"><button class="btn-small" data-so="confirm">Confirm payment</button><button class="so-btn-no" data-so="reject">Reject</button><button class="btn-ghost" data-so-view="${soRow(r, 'p:' + r.ref)}">View order</button></div>
         </div></div>`).join('') : soX.open.length ? '' : '<p style="color:var(--muted);font-size:13px;margin:0">Nothing to check right now.</p>'}
     </div>
-
-    ${soChatBox()}
 
     <div class="section">
       <h2>Orders <small>${o.length} confirmed in total</small></h2>
