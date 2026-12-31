@@ -3972,16 +3972,17 @@ function soShowLogin(msg){
 
 async function soLoad(quiet){
   if(!quiet) document.getElementById('soRoot').innerHTML = '<p style="color:var(--muted)">Loading orders…</p>';
-  try{ const [d, x] = await Promise.all([soApi({action:'adminList'}), soApi({action:'adminExpressList'}).catch(()=>null)]); soData = d; soX = x || {open:[], done:{}, off:true}; soRender(); soUpdateBadge(); }
+  try{ const [d, x, c] = await Promise.all([soApi({action:'adminList'}), soApi({action:'adminExpressList'}).catch(()=>null), soApi({action:'adminChats'}).catch(()=>null)]); soData = d; soChats = c || {chats:[], waiting:0}; soX = x || {open:[], done:{}, off:true}; soRender(); soUpdateBadge(); }
   catch(e){ if(soToken()) document.getElementById('soRoot').innerHTML = `<div class="section"><p class="so-err">${soEsc(e.message)}</p><button class="btn-small" onclick="soLoad()">Try again</button></div>`; }
 }
 
 function soUpdateBadge(){
   const b = document.getElementById('soNavBadge'); if(!b || !soData) return;
-  const n = soData.pending.length + soX.open.length; b.textContent = n ? String(n) : '';
+  const n = soData.pending.length + soX.open.length + (soChats.waiting || 0); b.textContent = n ? String(n) : '';
 }
 
 let soX = {open:[], done:{}, off:true};   // Express top-ups. off = the order system has not been updated yet
+let soChats = {chats:[], waiting:0};      // achiever messages from the tracking page
 let soRows = {};
 function soRow(r, key){ soRows[key] = r; return key; }
 function soLogo(r){
@@ -4013,7 +4014,8 @@ function soOpenOrder(key){
         ${row(isOrder ? 'Amount paid' : 'Amount due', soMoney(isOrder ? r.amount_paid : r.amount_due))}
         ${row(r.pay_method==='bank' ? 'Bank reference' : 'MoMo ID', soEsc(r.momo_txn) + (r.momo_sender ? ' (' + soEsc(r.momo_sender) + ')' : ''))}
         ${isOrder ? row('Ready by', soEsc(r.ready_date)) + row('Confirmed', soWhen(r.confirmed_at)) : row('Sent', soWhen(r.submitted_at))}
-        ${isOrder ? `<div class="so-modal-notes"><label>Notes</label><input type="text" id="soNotes" value="${soEsc(r.notes)}" placeholder="e.g. with weaver, rider name"><button class="btn-small" id="soNotesSave">Save notes</button></div>` : ''}
+        ${isOrder ? `<div class="so-modal-notes"><label>Notes</label><input type="text" id="soNotes" value="${soEsc(r.notes)}" placeholder="e.g. with weaver, rider name"><button class="btn-small" id="soNotesSave">Save notes</button></div>
+        <button type="button" class="btn-small" style="margin-top:12px" onclick="soChatOpen('${soEsc(r.order_no)}')">Message ${soEsc(String(r.achiever_name||'achiever').split(' ')[0])}</button>` : ''}
         ${isOrder ? soXForm(r) : ''}
         ${currentRole === 'admin' ? `<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#262626)">
           <button type="button" class="so-btn-no" id="soDelete">Delete ${isOrder ? 'this order' : 'this payment'}</button>
@@ -4053,6 +4055,22 @@ function soOpenOrder(key){
     try { await soApi({action:'adminUpdate', orderNo: r.order_no, notes: ov.querySelector('#soNotes').value}); soToastMsg('Notes saved'); r.notes = ov.querySelector('#soNotes').value; soLoad(true); }
     catch(e){ soToastMsg(e.message); } ns.disabled = false;
   };
+}
+
+/* ---------- Messages: achievers write from their tracking page. A conversation opens in the chat page, already signed in. ---------- */
+let soChatAll = false;
+function soChatOpen(no){ window.open('https://samples.sashafrique.com/orders-admin.html#t=' + encodeURIComponent(soToken()) + '&chat=' + encodeURIComponent(no), '_blank'); }
+function soChatBox(){
+  const all = [...soChats.chats].sort((a,b) => (b.waiting?1:0) - (a.waiting?1:0)), show = soChatAll ? all : all.slice(0,5);
+  return `<div class="section" id="soMsgs">
+    <h2>Messages ${soChats.waiting ? `<span class="tag exp">${soChats.waiting} to answer</span>` : ''} <small>Achievers write from their tracking page. Tap one to read and reply.</small></h2>
+    ${show.length ? show.map(c => `<button type="button" onclick="soChatOpen('${soEsc(c.orderNo)}')" style="display:block;width:100%;text-align:left;cursor:pointer;font-family:inherit;color:var(--white);background:var(--panel-2);border:1px solid var(--line);${c.waiting?'border-left:3px solid var(--gold);':''}border-radius:10px;padding:12px 14px;margin-bottom:8px">
+      <span style="display:flex;justify-content:space-between;gap:12px;align-items:center"><b style="font-size:14px">${soEsc(c.orderNo)} · ${soEsc(c.name)}</b>${c.waiting ? '<span class="tag exp">REPLY</span>' : `<span style="font-size:12px;color:var(--muted)">${soWhen(c.lastAt)}</span>`}</span>
+      <span style="display:block;margin-top:4px;font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${soEsc(c.last)}</span></button>`).join('')
+      : '<p style="color:var(--muted);font-size:13px;margin:0">No messages yet.</p>'}
+    ${all.length > 5 ? `<button type="button" class="btn-ghost" onclick="soChatAll=!soChatAll;soRender()">${soChatAll ? 'Show fewer' : 'Show all ' + all.length}</button>` : ''}
+    <p style="color:var(--muted);font-size:12px;margin:10px 0 0">To write first, open any order below with <b>View</b> and tap <b>Message</b>.</p>
+  </div>`;
 }
 
 /* ---------- Express top-ups ---------- */
@@ -4145,6 +4163,8 @@ function soRender(){
           <div class="so-acts"><button class="btn-small" data-so="confirm">Confirm payment</button><button class="so-btn-no" data-so="reject">Reject</button><button class="btn-ghost" data-so-view="${soRow(r, 'p:' + r.ref)}">View order</button></div>
         </div></div>`).join('') : soX.open.length ? '' : '<p style="color:var(--muted);font-size:13px;margin:0">Nothing to check right now.</p>'}
     </div>
+
+    ${soChatBox()}
 
     <div class="section">
       <h2>Orders <small>${o.length} confirmed in total</small></h2>
