@@ -3972,15 +3972,16 @@ function soShowLogin(msg){
 
 async function soLoad(quiet){
   if(!quiet) document.getElementById('soRoot').innerHTML = '<p style="color:var(--muted)">Loading orders…</p>';
-  try{ soData = await soApi({action:'adminList'}); soRender(); soUpdateBadge(); }
+  try{ const [d, x] = await Promise.all([soApi({action:'adminList'}), soApi({action:'adminExpressList'}).catch(()=>null)]); soData = d; soX = x || {open:[], done:{}, off:true}; soRender(); soUpdateBadge(); }
   catch(e){ if(soToken()) document.getElementById('soRoot').innerHTML = `<div class="section"><p class="so-err">${soEsc(e.message)}</p><button class="btn-small" onclick="soLoad()">Try again</button></div>`; }
 }
 
 function soUpdateBadge(){
   const b = document.getElementById('soNavBadge'); if(!b || !soData) return;
-  b.textContent = soData.pending.length ? String(soData.pending.length) : '';
+  const n = soData.pending.length + soX.open.length; b.textContent = n ? String(n) : '';
 }
 
+let soX = {open:[], done:{}, off:true};   // Express top-ups. off = the order system has not been updated yet
 let soRows = {};
 function soRow(r, key){ soRows[key] = r; return key; }
 function soLogo(r){
@@ -4013,6 +4014,7 @@ function soOpenOrder(key){
         ${row(r.pay_method==='bank' ? 'Bank reference' : 'MoMo ID', soEsc(r.momo_txn) + (r.momo_sender ? ' (' + soEsc(r.momo_sender) + ')' : ''))}
         ${isOrder ? row('Ready by', soEsc(r.ready_date)) + row('Confirmed', soWhen(r.confirmed_at)) : row('Sent', soWhen(r.submitted_at))}
         ${isOrder ? `<div class="so-modal-notes"><label>Notes</label><input type="text" id="soNotes" value="${soEsc(r.notes)}" placeholder="e.g. with weaver, rider name"><button class="btn-small" id="soNotesSave">Save notes</button></div>` : ''}
+        ${isOrder ? soXForm(r) : ''}
         ${currentRole === 'admin' ? `<div style="margin-top:18px;padding-top:14px;border-top:1px solid var(--line,#262626)">
           <button type="button" class="so-btn-no" id="soDelete">Delete ${isOrder ? 'this order' : 'this payment'}</button>
           <div style="font-size:12px;color:var(--muted);margin-top:6px">For tests or mistakes only. No SMS is sent${isOrder ? ', and it is taken out of Revenue' : ''}.</div>
@@ -4034,12 +4036,77 @@ function soOpenOrder(key){
     try { const d = await soApi({action:'adminDelete', kind: isOrder ? 'order' : 'pending', id: isOrder ? r.order_no : r.ref}); close(); soToastMsg(isOrder && d.finance === 'removed' ? 'Deleted, and removed from Revenue' : 'Deleted'); soLoad(true); }
     catch(e){ soToastMsg(e.message); btn.disabled = false; }
   };
+  const xs = ov.querySelector('#soXSave');
+  if (xs) xs.onclick = async () => {
+    const v = k => ov.querySelector('#soX' + k).value.trim(), amount = Number(v('Amt'));
+    if (!(amount > 0)) return soToastMsg('Enter the amount they paid.');
+    if (!v('Txn')) return soToastMsg('Enter the transaction ID.');
+    if (!confirm(`Record ${soMoney(amount)} Express top-up for ${r.order_no}?\nID ${v('Txn')}\n\nOnly do this if it is on the MoMo or bank statement. It is added to Revenue and the order becomes Express.`)) return;
+    xs.disabled = true;
+    try { const d = await soApi({action:'adminExpressAdd', orderNo:r.order_no, amount, txn:v('Txn'), sender:v('Snd'), method:v('Met'), readyDate:v('Day'), notify:ov.querySelector('#soXTell').checked});
+      close(); soToastMsg(`${d.orderNo} is Express, ready ${d.readyDate}${d.finance==='recorded'?' · added to Revenue':''}`); soLoad(true); if(typeof initBackendSync==='function') initBackendSync(); }
+    catch(e){ soToastMsg(e.message); xs.disabled = false; }
+  };
   const ns = ov.querySelector('#soNotesSave');
   if (ns) ns.onclick = async () => {
     ns.disabled = true;
     try { await soApi({action:'adminUpdate', orderNo: r.order_no, notes: ov.querySelector('#soNotes').value}); soToastMsg('Notes saved'); r.notes = ov.querySelector('#soNotes').value; soLoad(true); }
     catch(e){ soToastMsg(e.message); } ns.disabled = false;
   };
+}
+
+/* ---------- Express top-ups ---------- */
+function soXCards(){
+  return soX.open.map(x => `<div class="so-pay" data-xref="${soEsc(x.ref)}"><div class="so-body">
+    <div class="so-top"><b>${soEsc(x.orderNo)} · ${soEsc(x.name)}<span class="tag exp">${x.state==='paid'?'EXPRESS TOP-UP':'WANTS EXPRESS'}</span></b><span class="so-amt">${soMoney(x.amount)}</span></div>
+    <div class="so-meta"><a href="tel:${soEsc(x.phone)}">${soEsc(x.phone)}</a> · sent ${soWhen(x.at)} · ${soEsc(x.status)} · ready ${soEsc(x.readyNow)}</div>
+    ${x.state==='paid' ? `<div class="so-txn"><span class="tag ${x.method==='bank'?'full':'deposit'}" style="margin-right:6px">${x.method==='bank'?'BANK TRANSFER':'MOMO'}</span>${x.method==='bank'?'Bank transaction reference':'MoMo transaction ID'}<b>${soEsc(x.txn)}</b>Paid from: ${soEsc(x.sender)}</div>
+      <label class="so-meta" style="display:block">New ready date <input type="date" data-xdate value="${soEsc(soX.readyExpressDay)}" style="margin-left:8px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);background:#0f0f0f;color:var(--white);color-scheme:dark;font-family:inherit"></label>
+      <div class="so-acts"><button class="btn-small" data-sox="confirm">Confirm top-up</button><button class="so-btn-no" data-sox="reject">Reject</button></div>`
+    : `<div class="so-txn">The sash is already in production. Can it be finished by <b style="display:inline;font-size:13px">${soEsc(soX.readyExpress)}</b>? They pay only if you say yes.</div>
+      <div class="so-acts"><button class="btn-small" data-sox="yes">Yes, we can</button><button class="so-btn-no" data-sox="no">Not possible</button></div>`}
+  </div></div>`).join('');
+}
+async function soXAct(btn){
+  const card = btn.closest('[data-xref]'), x = soX.open.find(r => r.ref === card.dataset.xref), a = btn.dataset.sox; let body;
+  if(a==='confirm'){
+    const readyDate = card.querySelector('[data-xdate]').value;
+    if(!confirm(`Confirm ${soMoney(x.amount)} Express top-up for ${x.orderNo}?\nID ${x.txn}\n\nOnly confirm if it is on the statement. The order becomes Express, it is recorded in Revenue, and ${x.name} is texted the new ready date.`)) return;
+    body = {action:'adminExpressConfirm', ref:x.ref, readyDate};
+  } else if(a==='reject'){
+    const reason = prompt(`Reject this top-up from ${x.name}? They will get an SMS to check the ID.\n\nReason:`, 'Payment not found on statement'); if(reason===null) return;
+    body = {action:'adminExpressReject', ref:x.ref, reason};
+  } else {
+    if(!confirm(a==='yes' ? `Tell ${x.name} that ${x.orderNo} can be Express? They will get an SMS to pay ${soMoney(x.amount)}.` : `Tell ${x.name} that Express is not possible for ${x.orderNo}?`)) return;
+    body = {action:'adminExpressDecide', ref:x.ref, yes:a==='yes'};
+  }
+  card.querySelectorAll('button').forEach(b => b.disabled = true);
+  try{ const d = await soApi(body); soToastMsg(a==='confirm' ? `${d.orderNo} is now Express, ready ${d.readyDate}${d.finance==='recorded'?' · added to Revenue':''}` : 'Done, achiever texted'); soLoad(true); if(a==='confirm' && typeof initBackendSync==='function') initBackendSync(); }
+  catch(e){ soToastMsg(e.message); card.querySelectorAll('button').forEach(b => b.disabled = false); }
+}
+/* For a top-up paid on WhatsApp: Finance records it on the order itself. */
+function soXForm(r){
+  const done = soX.done[r.order_no];
+  if(done) return `<div class="row"><span>Express top-up</span><b>${soMoney(done.amount)} · ${soEsc(done.txn)}</b></div>`;
+  if(soX.off || r.kind==='group' || !['Paid','In production','Ready'].includes(r.status) || (r.express==='Yes' && !/upgraded to express/i.test(r.notes||''))) return '';
+  const st = 'width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#0f0f0f;color:var(--white);font-size:13px;font-family:inherit;color-scheme:dark;margin:4px 0 10px';
+  const day = r.express==='Yes' ? soXDay(r.ready_date) : soX.readyExpressDay;
+  return `<details style="margin-top:16px;border:1px solid var(--line);border-radius:10px;padding:10px 14px"${r.express==='Yes'?' open':''}><summary>Add Express top-up (paid on WhatsApp)</summary>
+    <div style="margin-top:12px;font-size:12px;color:var(--muted)">
+      <label>Amount paid (GH₵)<input id="soXAmt" type="number" min="1" step="0.01" value="${Math.round(Number(r.amount_paid)*soX.percent)/100}" style="${st}"></label>
+      <label>Transaction ID<input id="soXTxn" type="text" maxlength="40" style="${st}"></label>
+      <label>Name on the account<input id="soXSnd" type="text" maxlength="80" value="${soEsc(r.momo_sender||r.achiever_name)}" style="${st}"></label>
+      <label>Paid with<select id="soXMet" style="${st}"><option value="momo">MTN MoMo</option><option value="bank">Bank transfer</option></select></label>
+      <label>New ready date<input id="soXDay" type="date" value="${soEsc(day)}" style="${st}"></label>
+      <label style="display:flex;gap:8px;align-items:center;margin-bottom:12px"><input type="checkbox" id="soXTell"${r.express==='Yes'?'':' checked'}> Text the achiever the new date</label>
+      <button type="button" class="btn-small" id="soXSave">Record top-up</button>
+    </div></details>`;
+}
+function soXDay(s){
+  const iso = String(s||'').match(/^\d{4}-\d{2}-\d{2}/); if(iso) return iso[0];
+  const m = String(s||'').match(/(\d{1,2}) ([A-Za-z]{3})\w* (\d{4})/); if(!m) return soX.readyExpressDay;
+  const k = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[2].toLowerCase()) + 1;
+  return `${m[3]}-${String(k).padStart(2,'0')}-${m[1].padStart(2,'0')}`;
 }
 
 function soChoice(r){
@@ -4061,7 +4128,7 @@ function soRender(){
   document.getElementById('soRoot').innerHTML = `
     <div style="display:flex;justify-content:flex-end;margin:-6px 0 12px"><a class="btn-small" href="https://samples.sashafrique.com/stats.html#t=${encodeURIComponent(soToken())}" style="text-decoration:none">Website stats</a></div>
     <div class="grid cards">
-      <div class="card card-gold"><div class="label">Payments to check</div><div class="value">${p.length}</div><div class="delta" style="color:var(--muted)">${p.length?'Check the MoMo or bank statement':'All clear'}</div></div>
+      <div class="card card-gold"><div class="label">Payments to check</div><div class="value">${p.length + soX.open.length}</div><div class="delta" style="color:var(--muted)">${p.length + soX.open.length?'Check the MoMo or bank statement':'All clear'}</div></div>
       <div class="card"><div class="label">In production</div><div class="value">${count('Paid')+count('In production')}</div><div class="delta" style="color:var(--muted)">Paid, not yet ready</div></div>
       <div class="card"><div class="label">Ready / out for delivery</div><div class="value">${count('Ready')+count('Out for delivery')}</div><div class="delta" style="color:var(--muted)">To hand over</div></div>
       <div class="card"><div class="label">Samples revenue this month</div><div class="value">${soMoney(monthRev)}</div><div class="delta" style="color:var(--muted)">Confirmed, not refunded</div></div>
@@ -4069,13 +4136,14 @@ function soRender(){
 
     <div class="section">
       <h2>Payments to check <small>Only confirm what you can see on the MoMo or bank statement. Achievers use their order number as the reference.</small></h2>
+      ${soXCards()}
       ${p.length ? p.map(r => `
         <div class="so-pay" data-ref="${soEsc(r.ref)}">
           <div class="so-body"><div class="so-top"><b>${r.order_no?soEsc(r.order_no)+' · ':''}${soEsc(r.achiever_name)}${r.express==='Yes'?'<span class="tag exp">EXPRESS</span>':''}</b><span class="so-amt">${soMoney(r.amount_due)}</span></div>
           <div class="so-meta"><a href="tel:${soEsc(r.phone)}">${soEsc(r.phone)}</a> · sent ${soWhen(r.submitted_at)} · ${soEsc(r.pattern_name)}, ${soEsc(r.mode)}</div>
           <div class="so-txn"><span class="tag ${r.pay_method==='bank'?'full':'deposit'}" style="margin-right:6px">${r.pay_method==='bank'?'BANK TRANSFER':'MOMO'}</span>${r.pay_method==='bank'?'Bank transaction reference':'MoMo transaction ID'}<b>${soEsc(r.momo_txn)}</b>Paid from: ${soEsc(r.momo_sender)}${r.order_no?` · reference should be <b style="display:inline;font-size:13px">${soEsc(r.order_no)}</b>`:''}</div>
           <div class="so-acts"><button class="btn-small" data-so="confirm">Confirm payment</button><button class="so-btn-no" data-so="reject">Reject</button><button class="btn-ghost" data-so-view="${soRow(r, 'p:' + r.ref)}">View order</button></div>
-        </div></div>`).join('') : '<p style="color:var(--muted);font-size:13px;margin:0">Nothing to check right now.</p>'}
+        </div></div>`).join('') : soX.open.length ? '' : '<p style="color:var(--muted);font-size:13px;margin:0">Nothing to check right now.</p>'}
     </div>
 
     <div class="section">
@@ -4112,6 +4180,7 @@ function soRender(){
   const si = document.getElementById('soSearchIn');
   si.oninput = () => { soSearch = si.value; clearTimeout(si._t); si._t = setTimeout(() => { soRender(); const n=document.getElementById('soSearchIn'); n.focus(); n.setSelectionRange(n.value.length,n.value.length); }, 350); };
   document.querySelectorAll('[data-so]').forEach(b => b.onclick = () => soAct(b));
+  document.querySelectorAll('[data-sox]').forEach(b => b.onclick = () => soXAct(b));
   document.querySelectorAll('#soRoot [data-so-view]').forEach(b => b.onclick = () => soOpenOrder(b.dataset.soView));
   document.querySelectorAll('[data-st]').forEach(sel => sel.onchange = () => soStatus(sel));
 }
